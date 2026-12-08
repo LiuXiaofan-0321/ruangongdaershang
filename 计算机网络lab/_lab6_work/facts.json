@@ -1,0 +1,688 @@
+{
+  "capture": "Lab6_TCP.pcapng",
+  "duration_s": 14.37,
+  "frame_count": 1463,
+  "host": {
+    "wlan_ip": "172.31.106.6",
+    "wlan_mac": "14:ac:60:56:df:85",
+    "wlan_gw": "172.31.0.1",
+    "local_port": 56350
+  },
+  "remote": {
+    "host": "nginx.org",
+    "ip": "3.136.61.53",
+    "port": 80,
+    "resource": "/download/nginx-1.26.2.tar.gz",
+    "http_content_length": 1244789
+  },
+  "handshake": {
+    "frames": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "syn_frame": 1,
+    "synack_frame": 2,
+    "ack_frame": 3,
+    "get_frame": 4,
+    "rtt_ms": 316.832
+  },
+  "teardown": {
+    "frames": [
+      1461,
+      1462,
+      1463
+    ],
+    "fin_frames": [
+      1461,
+      1462
+    ],
+    "rtt_ms": 396.951
+  },
+  "middle_segment_frame": 691,
+  "typical_segment": {
+    "frame_len": 1440,
+    "eth_hdr_len": 14,
+    "ip_hdr_len": 20,
+    "ip_total_len": 1426,
+    "tcp_hdr_len": 20,
+    "tcp_payload_len": 1386,
+    "content_pct_wire": 96.25,
+    "content_pct_ip": 97.19
+  },
+  "transfer": {
+    "t_start_s": 0.661,
+    "t_end_s": 13.972,
+    "duration_s": 13.311,
+    "dl_all_frames": 902,
+    "dl_data_frames": 899,
+    "dl_data_wire_bytes": 1293664,
+    "dl_data_payload_bytes": 1245118,
+    "dl_pkt_rate_overall": 67.54,
+    "dl_bps_overall": 777501.1,
+    "dl_kbps_overall": 777.5,
+    "dl_payload_kbps_overall": 748.32,
+    "overall_content_pct_wire": 96.25,
+    "steady_window": [
+      1.0,
+      8.0
+    ],
+    "steady_dl_frames": 685,
+    "steady_dl_wire_bytes": 986400,
+    "steady_dl_pkt_rate": 97.86,
+    "steady_dl_kbps": 1127.31,
+    "ul_all_frames": 561,
+    "ul_ack_frames": 558,
+    "ul_ack_wire_bytes": 39592,
+    "ul_ack_pkt_rate_overall": 41.92,
+    "ul_ack_bps_overall": 23795.1,
+    "ul_ack_kbps_overall": 23.8,
+    "steady_ul_ack_frames": 413,
+    "steady_ul_ack_pkt_rate": 59.0,
+    "steady_ul_ack_kbps": 34.43,
+    "dl_per_ack_ratio": 1.61,
+    "ul_seqs_after_get": [
+      102,
+      103
+    ],
+    "seq_ack_example": {
+      "server_frame": 29,
+      "server_seq": 18019,
+      "server_len": 1386,
+      "expected_ack": 19405,
+      "client_ack_frame": 30,
+      "client_ack": 19405
+    }
+  },
+  "events": {
+    "retransmissions": 14,
+    "retrans_sample": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      905
+    ],
+    "dup_acks": 444,
+    "dup_ack_sample": [
+      16,
+      88,
+      89,
+      90,
+      91,
+      108,
+      109,
+      110,
+      111,
+      112
+    ],
+    "out_of_order": 29,
+    "ooo_sample": [
+      240,
+      491,
+      527,
+      528,
+      529,
+      530,
+      689,
+      727,
+      728,
+      731
+    ],
+    "prev_unseen": 28,
+    "sack_frames": 483,
+    "min_window": 8091,
+    "max_window": 261888
+  },
+  "io_bins_05s": [
+    {
+      "t": 0.25,
+      "dl_kbps": 1.06,
+      "ul_kbps": 4.4
+    },
+    {
+      "t": 0.75,
+      "dl_kbps": 231.36,
+      "ul_kbps": 10.37
+    },
+    {
+      "t": 1.25,
+      "dl_kbps": 1290.24,
+      "ul_kbps": 9.41
+    },
+    {
+      "t": 1.75,
+      "dl_kbps": 1728.0,
+      "ul_kbps": 79.01
+    },
+    {
+      "t": 2.25,
+      "dl_kbps": 1198.08,
+      "ul_kbps": 4.32
+    },
+    {
+      "t": 2.75,
+      "dl_kbps": 2396.16,
+      "ul_kbps": 70.02
+    },
+    {
+      "t": 3.25,
+      "dl_kbps": 1290.24,
+      "ul_kbps": 48.19
+    },
+    {
+      "t": 3.75,
+      "dl_kbps": 1036.8,
+      "ul_kbps": 30.05
+    },
+    {
+      "t": 4.25,
+      "dl_kbps": 1082.88,
+      "ul_kbps": 67.04
+    },
+    {
+      "t": 4.75,
+      "dl_kbps": 1059.84,
+      "ul_kbps": 22.66
+    },
+    {
+      "t": 5.25,
+      "dl_kbps": 967.68,
+      "ul_kbps": 25.47
+    },
+    {
+      "t": 5.75,
+      "dl_kbps": 1128.96,
+      "ul_kbps": 53.15
+    },
+    {
+      "t": 6.25,
+      "dl_kbps": 483.84,
+      "ul_kbps": 4.32
+    },
+    {
+      "t": 6.75,
+      "dl_kbps": 1059.84,
+      "ul_kbps": 10.66
+    },
+    {
+      "t": 7.25,
+      "dl_kbps": 576.0,
+      "ul_kbps": 31.26
+    },
+    {
+      "t": 7.75,
+      "dl_kbps": 483.84,
+      "ul_kbps": 26.4
+    },
+    {
+      "t": 8.25,
+      "dl_kbps": 460.8,
+      "ul_kbps": 21.12
+    },
+    {
+      "t": 8.75,
+      "dl_kbps": 921.6,
+      "ul_kbps": 42.05
+    },
+    {
+      "t": 9.25,
+      "dl_kbps": 253.44,
+      "ul_kbps": 2.59
+    },
+    {
+      "t": 9.75,
+      "dl_kbps": 576.0,
+      "ul_kbps": 12.1
+    },
+    {
+      "t": 10.25,
+      "dl_kbps": 322.56,
+      "ul_kbps": 14.59
+    },
+    {
+      "t": 10.75,
+      "dl_kbps": 207.36,
+      "ul_kbps": 1.73
+    },
+    {
+      "t": 11.25,
+      "dl_kbps": 576.0,
+      "ul_kbps": 4.32
+    },
+    {
+      "t": 11.75,
+      "dl_kbps": 322.56,
+      "ul_kbps": 9.02
+    },
+    {
+      "t": 12.25,
+      "dl_kbps": 437.76,
+      "ul_kbps": 14.62
+    },
+    {
+      "t": 12.75,
+      "dl_kbps": 299.52,
+      "ul_kbps": 2.59
+    },
+    {
+      "t": 13.25,
+      "dl_kbps": 169.98,
+      "ul_kbps": 8.16
+    },
+    {
+      "t": 13.75,
+      "dl_kbps": 138.24,
+      "ul_kbps": 7.39
+    },
+    {
+      "t": 14.25,
+      "dl_kbps": 0.96,
+      "ul_kbps": 0.86
+    }
+  ],
+  "key_frames": {
+    "1": {
+      "frame_number": 1,
+      "time_s": 0.0,
+      "time_ms": 0.0,
+      "direction": "client->server",
+      "seq_rel": 0,
+      "ack_rel": null,
+      "flags_str": "SYN",
+      "protocol": "TCP",
+      "info": "56350 → 80 [SYN] Seq=0 Win=65535 Len=0 MSS=1460 WS=256 SACK_PERM",
+      "window_scaled": 65535,
+      "b": {
+        "frame_len": 66,
+        "eth_hdr_len": 14,
+        "eth_src": "14:ac:60:56:df:85",
+        "eth_dst": "54:c6:ff:7b:38:02",
+        "eth_type": "0x0800",
+        "ip_hdr_len": 20,
+        "ip_total_len": 52,
+        "ip_ttl": 128,
+        "ip_proto": 6,
+        "ip_src": "172.31.106.6",
+        "ip_dst": "3.136.61.53",
+        "tcp_hdr_len": 32,
+        "tcp_payload_len": 0,
+        "tcp_src_port": 56350,
+        "tcp_dst_port": 80,
+        "seq_raw": 1727785681,
+        "ack_raw": 0,
+        "flags_hex": "0x002",
+        "flags_byte": "0x02",
+        "window_raw": 65535,
+        "checksum": "0xe9f1",
+        "checksum_computed": "0xe9f1",
+        "checksum_valid": true,
+        "urgent_ptr": 0,
+        "options_len": 12,
+        "options": [
+          {
+            "kind": 2,
+            "name": "MSS",
+            "len": 4,
+            "value": 1460
+          },
+          {
+            "kind": 1,
+            "name": "NOP",
+            "len": 1
+          },
+          {
+            "kind": 3,
+            "name": "Window Scale",
+            "len": 3,
+            "shift": 8,
+            "multiplier": 256
+          },
+          {
+            "kind": 1,
+            "name": "NOP",
+            "len": 1
+          },
+          {
+            "kind": 1,
+            "name": "NOP",
+            "len": 1
+          },
+          {
+            "kind": 4,
+            "name": "SACK Permitted",
+            "len": 2
+          }
+        ],
+        "tcp_header_hex": "dc1e005066fbead1000000008002ffffe9f10000020405b40103030801010402"
+      }
+    },
+    "2": {
+      "frame_number": 2,
+      "time_s": 0.316831,
+      "time_ms": 316.832,
+      "direction": "server->client",
+      "seq_rel": 0,
+      "ack_rel": 1,
+      "flags_str": "SYN, ACK",
+      "protocol": "TCP",
+      "info": "80 → 56350 [SYN, ACK] Seq=0 Ack=1 Win=8192 Len=0 MSS=1386 SACK_PERM WS=1",
+      "window_scaled": 8192,
+      "b": {
+        "frame_len": 66,
+        "eth_hdr_len": 14,
+        "eth_src": "54:c6:ff:7b:38:02",
+        "eth_dst": "14:ac:60:56:df:85",
+        "eth_type": "0x0800",
+        "ip_hdr_len": 20,
+        "ip_total_len": 52,
+        "ip_ttl": 38,
+        "ip_proto": 6,
+        "ip_src": "3.136.61.53",
+        "ip_dst": "172.31.106.6",
+        "tcp_hdr_len": 32,
+        "tcp_payload_len": 0,
+        "tcp_src_port": 80,
+        "tcp_dst_port": 56350,
+        "seq_raw": 1371631632,
+        "ack_raw": 1727785682,
+        "flags_hex": "0x012",
+        "flags_byte": "0x12",
+        "window_raw": 8192,
+        "checksum": "0x0861",
+        "checksum_computed": "0x0861",
+        "checksum_valid": true,
+        "urgent_ptr": 0,
+        "options_len": 12,
+        "options": [
+          {
+            "kind": 2,
+            "name": "MSS",
+            "len": 4,
+            "value": 1386
+          },
+          {
+            "kind": 1,
+            "name": "NOP",
+            "len": 1
+          },
+          {
+            "kind": 1,
+            "name": "NOP",
+            "len": 1
+          },
+          {
+            "kind": 4,
+            "name": "SACK Permitted",
+            "len": 2
+          },
+          {
+            "kind": 1,
+            "name": "NOP",
+            "len": 1
+          },
+          {
+            "kind": 3,
+            "name": "Window Scale",
+            "len": 3,
+            "shift": 0,
+            "multiplier": 1
+          }
+        ],
+        "tcp_header_hex": "0050dc1e51c1701066fbead280122000086100000204056a0101040201030300"
+      }
+    },
+    "3": {
+      "frame_number": 3,
+      "time_s": 0.316977,
+      "time_ms": 316.977,
+      "direction": "client->server",
+      "seq_rel": 1,
+      "ack_rel": 1,
+      "flags_str": "ACK",
+      "protocol": "TCP",
+      "info": "56350 → 80 [ACK] Seq=1 Ack=1 Win=65280 Len=0",
+      "window_scaled": 65280,
+      "b": {
+        "frame_len": 54,
+        "eth_hdr_len": 14,
+        "eth_src": "14:ac:60:56:df:85",
+        "eth_dst": "54:c6:ff:7b:38:02",
+        "eth_type": "0x0800",
+        "ip_hdr_len": 20,
+        "ip_total_len": 40,
+        "ip_ttl": 128,
+        "ip_proto": 6,
+        "ip_src": "172.31.106.6",
+        "ip_dst": "3.136.61.53",
+        "tcp_hdr_len": 20,
+        "tcp_payload_len": 0,
+        "tcp_src_port": 56350,
+        "tcp_dst_port": 80,
+        "seq_raw": 1727785682,
+        "ack_raw": 1371631633,
+        "flags_hex": "0x010",
+        "flags_byte": "0x10",
+        "window_raw": 255,
+        "checksum": "0x56fd",
+        "checksum_computed": "0x67e3",
+        "checksum_valid": false,
+        "urgent_ptr": 0,
+        "options_len": 0,
+        "options": [],
+        "tcp_header_hex": "dc1e005066fbead251c17011501000ff56fd0000"
+      }
+    },
+    "4": {
+      "frame_number": 4,
+      "time_s": 0.317916,
+      "time_ms": 317.916,
+      "direction": "client->server",
+      "seq_rel": 1,
+      "ack_rel": 1,
+      "flags_str": "",
+      "protocol": "HTTP",
+      "info": "GET /download/nginx-1.26.2.tar.gz HTTP/1.1 ",
+      "window_scaled": 65280,
+      "b": {
+        "frame_len": 155,
+        "eth_hdr_len": 14,
+        "eth_src": "14:ac:60:56:df:85",
+        "eth_dst": "54:c6:ff:7b:38:02",
+        "eth_type": "0x0800",
+        "ip_hdr_len": 20,
+        "ip_total_len": 141,
+        "ip_ttl": 128,
+        "ip_proto": 6,
+        "ip_src": "172.31.106.6",
+        "ip_dst": "3.136.61.53",
+        "tcp_hdr_len": 20,
+        "tcp_payload_len": 101,
+        "tcp_src_port": 56350,
+        "tcp_dst_port": 80,
+        "seq_raw": 1727785682,
+        "ack_raw": 1371631633,
+        "flags_hex": "0x018",
+        "flags_byte": "0x18",
+        "window_raw": 255,
+        "checksum": "0x5762",
+        "checksum_computed": "0x4358",
+        "checksum_valid": false,
+        "urgent_ptr": 0,
+        "options_len": 0,
+        "options": [],
+        "tcp_header_hex": "dc1e005066fbead251c17011501800ff57620000"
+      }
+    },
+    "691": {
+      "frame_number": 691,
+      "time_s": 4.388795,
+      "time_ms": 4388.795,
+      "direction": "server->client",
+      "seq_rel": 601525,
+      "ack_rel": 102,
+      "flags_str": "",
+      "protocol": "HTTP",
+      "info": "Continuation",
+      "window_scaled": 8091,
+      "b": {
+        "frame_len": 1440,
+        "eth_hdr_len": 14,
+        "eth_src": "54:c6:ff:7b:38:02",
+        "eth_dst": "14:ac:60:56:df:85",
+        "eth_type": "0x0800",
+        "ip_hdr_len": 20,
+        "ip_total_len": 1426,
+        "ip_ttl": 38,
+        "ip_proto": 6,
+        "ip_src": "3.136.61.53",
+        "ip_dst": "172.31.106.6",
+        "tcp_hdr_len": 20,
+        "tcp_payload_len": 1386,
+        "tcp_src_port": 80,
+        "tcp_dst_port": 56350,
+        "seq_raw": 1372233157,
+        "ack_raw": 1727785783,
+        "flags_hex": "0x010",
+        "flags_byte": "0x10",
+        "window_raw": 8091,
+        "checksum": "0x42ac",
+        "checksum_computed": "0x42ac",
+        "checksum_valid": true,
+        "urgent_ptr": 0,
+        "options_len": 0,
+        "options": [],
+        "tcp_header_hex": "0050dc1e51ca9dc566fbeb3750101f9b42ac0000"
+      }
+    },
+    "1461": {
+      "frame_number": 1461,
+      "time_s": 13.973157,
+      "time_ms": 13973.157,
+      "direction": "client->server",
+      "seq_rel": 102,
+      "ack_rel": 1245119,
+      "flags_str": "FIN, ACK",
+      "protocol": "TCP",
+      "info": "56350 → 80 [FIN, ACK] Seq=102 Ack=1245119 Win=261888 Len=0",
+      "window_scaled": 261888,
+      "b": {
+        "frame_len": 54,
+        "eth_hdr_len": 14,
+        "eth_src": "14:ac:60:56:df:85",
+        "eth_dst": "54:c6:ff:7b:38:02",
+        "eth_type": "0x0800",
+        "ip_hdr_len": 20,
+        "ip_total_len": 40,
+        "ip_ttl": 128,
+        "ip_proto": 6,
+        "ip_src": "172.31.106.6",
+        "ip_dst": "3.136.61.53",
+        "tcp_hdr_len": 20,
+        "tcp_payload_len": 0,
+        "tcp_src_port": 56350,
+        "tcp_dst_port": 80,
+        "seq_raw": 1727785783,
+        "ack_raw": 1372876751,
+        "flags_hex": "0x011",
+        "flags_byte": "0x11",
+        "window_raw": 1023,
+        "checksum": "0x56fd",
+        "checksum_computed": "0x64ac",
+        "checksum_valid": false,
+        "urgent_ptr": 0,
+        "options_len": 0,
+        "options": [],
+        "tcp_header_hex": "dc1e005066fbeb3751d46fcf501103ff56fd0000"
+      }
+    },
+    "1462": {
+      "frame_number": 1462,
+      "time_s": 14.370109,
+      "time_ms": 14370.109,
+      "direction": "server->client",
+      "seq_rel": 1245119,
+      "ack_rel": 103,
+      "flags_str": "FIN, ACK",
+      "protocol": "TCP",
+      "info": "80 → 56350 [FIN, ACK] Seq=1245119 Ack=103 Win=8091 Len=0",
+      "window_scaled": 8091,
+      "b": {
+        "frame_len": 60,
+        "eth_hdr_len": 14,
+        "eth_src": "54:c6:ff:7b:38:02",
+        "eth_dst": "14:ac:60:56:df:85",
+        "eth_type": "0x0800",
+        "ip_hdr_len": 20,
+        "ip_total_len": 40,
+        "ip_ttl": 38,
+        "ip_proto": 6,
+        "ip_src": "3.136.61.53",
+        "ip_dst": "172.31.106.6",
+        "tcp_hdr_len": 20,
+        "tcp_payload_len": 0,
+        "tcp_src_port": 80,
+        "tcp_dst_port": 56350,
+        "seq_raw": 1372876751,
+        "ack_raw": 1727785784,
+        "flags_hex": "0x011",
+        "flags_byte": "0x11",
+        "window_raw": 8091,
+        "checksum": "0x490f",
+        "checksum_computed": "0x490f",
+        "checksum_valid": true,
+        "urgent_ptr": 0,
+        "options_len": 0,
+        "options": [],
+        "tcp_header_hex": "0050dc1e51d46fcf66fbeb3850111f9b490f0000"
+      }
+    },
+    "1463": {
+      "frame_number": 1463,
+      "time_s": 14.37036,
+      "time_ms": 14370.36,
+      "direction": "client->server",
+      "seq_rel": 103,
+      "ack_rel": 1245120,
+      "flags_str": "ACK",
+      "protocol": "TCP",
+      "info": "56350 → 80 [ACK] Seq=103 Ack=1245120 Win=261888 Len=0",
+      "window_scaled": 261888,
+      "b": {
+        "frame_len": 54,
+        "eth_hdr_len": 14,
+        "eth_src": "14:ac:60:56:df:85",
+        "eth_dst": "54:c6:ff:7b:38:02",
+        "eth_type": "0x0800",
+        "ip_hdr_len": 20,
+        "ip_total_len": 40,
+        "ip_ttl": 128,
+        "ip_proto": 6,
+        "ip_src": "172.31.106.6",
+        "ip_dst": "3.136.61.53",
+        "tcp_hdr_len": 20,
+        "tcp_payload_len": 0,
+        "tcp_src_port": 56350,
+        "tcp_dst_port": 80,
+        "seq_raw": 1727785784,
+        "ack_raw": 1372876752,
+        "flags_hex": "0x010",
+        "flags_byte": "0x10",
+        "window_raw": 1023,
+        "checksum": "0x56fd",
+        "checksum_computed": "0x64ab",
+        "checksum_valid": false,
+        "urgent_ptr": 0,
+        "options_len": 0,
+        "options": [],
+        "tcp_header_hex": "dc1e005066fbeb3851d46fd0501003ff56fd0000"
+      }
+    }
+  }
+}
