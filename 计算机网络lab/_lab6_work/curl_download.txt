@@ -1,0 +1,11 @@
+$ curl.exe -4 --noproxy "*" --interface 172.31.106.6 --resolve nginx.org:80:3.136.61.53 -o nginx-1.26.2.tar.gz http://nginx.org/download/nginx-1.26.2.tar.gz
+
+http_code=200
+size_download=1244789
+time_total=13.973878
+speed_download=89081
+remote_ip=3.136.61.53
+remote_port=80
+local_ip=172.31.106.6
+local_port=56350
+wall_elapsed=14.018s
