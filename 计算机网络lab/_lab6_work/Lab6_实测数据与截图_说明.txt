@@ -1,0 +1,11 @@
+Lab 6 TCP 实验实测数据包与截图证据包
+========================================
+学号：10244602411  姓名：刘小凡  日期：2026-12-08
+
+目录说明：
+- captures/Lab6_TCP.pcapng : WLAN (172.31.106.6) 直连 nginx.org (3.136.61.53:80) 实测抓包（1,463 帧，单流 tcp.stream==0）
+- evidence/01..11_*.png     : 11 张真实命令行与 Wireshark 实操截图（含捕获配置、第 691 帧字节高亮、SYN/FIN 与 I/O 图表）
+- evidence/fig_tcp_*.png    : 3 张基于 facts.json 实测字节绘制的报文结构、握手/挥手时序与吞吐统计图
+- curl_download.txt         : curl 绑定 WLAN 接口下载 nginx-1.26.2.tar.gz 耗时与端口实测输出
+- facts.json                : analyze.py 解析 pcapng 原始字节及 RFC 793 校验和验算生成的全量事实数据
+- scripts/*.py              : 抓包解析、原创制图、Word 报告构建与合规性自动校验脚本
