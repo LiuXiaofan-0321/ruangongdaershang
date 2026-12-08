@@ -105,7 +105,7 @@ def fig_tcp_segment_structure():
          col=INK, size=16)
 
     # ---- Middle bar: Zoomed 20 B TCP Header (proportional 78 px per byte -> 1560 px) ----
-    Z_TOP = 398
+    Z_TOP = 438
     Z_H = 98
     SCALE = 78
     Z_LEFT = (W - 20 * SCALE) // 2
@@ -144,7 +144,7 @@ def fig_tcp_segment_structure():
             text(d, ((x0 + x1) // 2, Z_TOP + 82), val, size=13, bold=True, fill=ACCENT_AMBER, anchor="mm")
 
     # ---- Bottom comparison table ----
-    TY = 540
+    TY = 576
     TW = 20 * SCALE
     cols = [310, 170, 145, 465, TW - 310 - 170 - 145 - 465]
     xs = [Z_LEFT]
@@ -169,7 +169,7 @@ def fig_tcp_segment_structure():
         ("Options (可选字段)", "20 起", "0 / 12 B", "无选项（0 B）", "12 B：MSS=1460, WS=256, SACK_PERM"),
         ("TCP Payload (应用载荷)", "首部后", "可变", f"{f691['tcp_payload_len']} B (HTTP 文件数据)", "0 B (仅控制报文)"),
     ]
-    RH = 45
+    RH = 43
     for ri, r in enumerate(rows):
         y = TY + HH + ri * RH
         bg = (247, 249, 252) if ri % 2 == 1 else "white"
@@ -227,8 +227,8 @@ def fig_tcp_handshake_teardown():
 
         ys = []
         for idx, ev in enumerate(events):
-            y_src = 345 + idx * 135
-            y_dst = y_src + (44 if ev["slant"] else 16)
+            y_src = 348 + idx * 135
+            y_dst = y_src + (24 if ev["slant"] else 12)
             ys.append((y_src, y_dst))
             x_a, x_b = (lx, rx) if ev["dir"] == "c2s" else (rx, lx)
             col = ACCENT_BLUE if ev["dir"] == "c2s" else ACCENT_GREEN
@@ -245,13 +245,13 @@ def fig_tcp_handshake_teardown():
             t_y = y_src if ev["dir"] == "c2s" else y_dst
             text(d, (lx - 12, t_y), ev["t_label"], size=14, bold=True, fill=INK, anchor="rm")
 
-            # Label above arrow
+            # Labels cleanly separated above and below arrow line
             mx = (lx + rx) // 2
             my = (y_src + y_dst) // 2
-            text(d, (mx, my - 30), ev["title"], size=16, bold=True, fill=col, anchor="mm")
-            text(d, (mx, my - 8), ev["seq_line"], size=14, fill=INK, anchor="mm")
+            text(d, (mx, my - 42), ev["title"], size=16, bold=True, fill=col, anchor="mm")
+            text(d, (mx, my - 20), ev["seq_line"], size=14, fill=INK, anchor="mm")
             if ev.get("extra"):
-                text(d, (mx, my + 24), ev["extra"], size=13, fill=GREY, anchor="mm")
+                text(d, (mx, my + 26), ev["extra"], size=13, fill=GREY, anchor="mm")
 
         if rtt_pair:
             i0, i1 = rtt_pair
