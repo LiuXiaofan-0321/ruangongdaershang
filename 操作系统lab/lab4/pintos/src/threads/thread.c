@@ -705,6 +705,9 @@ init_thread (struct thread *t, const char *name, int priority)
   t->priority = priority;
   t->base_priority = priority;
   list_init (&t->locks);
+#ifdef USERPROG
+  list_init (&t->children);
+#endif
   t->waiting_lock = NULL;
   t->magic = THREAD_MAGIC;
 

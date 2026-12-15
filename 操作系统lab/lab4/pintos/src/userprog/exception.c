@@ -84,11 +84,7 @@ kill (struct intr_frame *f)
   switch (f->cs)
     {
     case SEL_UCSEG:
-      /* User's code segment, so it's a user exception, as we
-         expected.  Kill the user process.  */
-      printf ("%s: dying due to interrupt %#04x (%s).\n",
-              thread_name (), f->vec_no, intr_name (f->vec_no));
-      intr_dump_frame (f);
+      /* process_exit() reports -1 for an abnormal termination. */
       thread_exit (); 
 
     case SEL_KCSEG:
@@ -142,6 +138,8 @@ page_fault (struct intr_frame *f)
 
   /* Count page faults. */
   page_fault_cnt++;
+  if (f->cs == SEL_UCSEG)
+    thread_exit ();
 
   /* Determine cause. */
   not_present = (f->error_code & PF_P) == 0;

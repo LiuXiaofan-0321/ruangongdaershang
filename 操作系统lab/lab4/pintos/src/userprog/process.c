@@ -7,6 +7,7 @@
 #include <string.h>
 #include "userprog/gdt.h"
 #include "userprog/pagedir.h"
+#include "userprog/syscall.h"
 #include "userprog/tss.h"
 #include "filesys/directory.h"
 #include "filesys/file.h"
@@ -14,6 +15,7 @@
 #include "threads/flags.h"
 #include "threads/init.h"
 #include "threads/interrupt.h"
+#include "threads/malloc.h"
 #include "threads/palloc.h"
 #include "threads/thread.h"
 #include "threads/vaddr.h"
@@ -21,49 +23,140 @@
 static thread_func start_process NO_RETURN;
 static bool load (const char *cmdline, void (**eip) (void), void **esp);
 
-/* Starts a new thread running a user program loaded from
-   FILENAME.  The new thread may be scheduled (and may even exit)
-   before process_execute() returns.  Returns the new process's
-   thread id, or TID_ERROR if the thread cannot be created. */
-tid_t
-process_execute (const char *file_name) 
+/* The parent and child each own one reference.  Neither thread needs
+   to keep the other's kernel stack alive after it exits. */
+struct child_status
+  {
+    struct list_elem elem;
+    tid_t tid;
+    int refs;
+    char *cmdline;
+    struct semaphore loaded;
+    bool load_ok;
+    struct semaphore exited;
+    int exit_code;
+  };
+
+static void
+release_child (struct child_status *child)
 {
-  char *fn_copy;
+  enum intr_level old = intr_disable ();
+  bool last = --child->refs == 0;
+  intr_set_level (old);
+  if (last)
+    free (child);
+}
+
+/* Copy the command line before starting the child.  Only the first
+   word is a file name, and it must fit in a directory entry. */
+tid_t
+process_execute (const char *cmdline)
+{
+  char name[NAME_MAX + 1];
+  struct child_status *child;
+  size_t len;
   tid_t tid;
 
-  /* Make a copy of FILE_NAME.
-     Otherwise there's a race between the caller and load(). */
-  fn_copy = palloc_get_page (0);
-  if (fn_copy == NULL)
+  cmdline += strspn (cmdline, " ");
+  len = strcspn (cmdline, " ");
+  if (len == 0 || len > NAME_MAX || strlen (cmdline) >= PGSIZE)
     return TID_ERROR;
-  strlcpy (fn_copy, file_name, PGSIZE);
+  memcpy (name, cmdline, len);
+  name[len] = '\0';
 
-  /* Create a new thread to execute FILE_NAME. */
-  tid = thread_create (file_name, PRI_DEFAULT, start_process, fn_copy);
+  child = malloc (sizeof *child);
+  if (child == NULL)
+    return TID_ERROR;
+  child->cmdline = palloc_get_page (0);
+  if (child->cmdline == NULL)
+    {
+      free (child);
+      return TID_ERROR;
+    }
+  strlcpy (child->cmdline, cmdline, PGSIZE);
+  child->refs = 2;
+  child->exit_code = -1;
+  sema_init (&child->loaded, 0);
+  sema_init (&child->exited, 0);
+
+  tid = thread_create (name, PRI_DEFAULT, start_process, child);
   if (tid == TID_ERROR)
-    palloc_free_page (fn_copy); 
+    {
+      palloc_free_page (child->cmdline);
+      free (child);
+      return TID_ERROR;
+    }
+
+  child->tid = tid;
+  list_push_back (&thread_current ()->children, &child->elem);
+  sema_down (&child->loaded);
+  if (!child->load_ok)
+    {
+      process_wait (tid);
+      return TID_ERROR;
+    }
   return tid;
 }
 
-/* A thread function that loads a user process and starts it
-   running. */
-static void
-start_process (void *file_name_)
+/* Put strings at the top of the zeroed stack page.  Reserve the
+   pointer array below them, so argc needs no fixed kernel limit. */
+static bool
+push_arguments (const char *cmdline, void **esp)
 {
-  char *file_name = file_name_;
+  size_t bytes = strlen (cmdline) + 1;
+  size_t aligned = ROUND_UP (bytes, sizeof (uint32_t));
+  char *strings = (char *) *esp - bytes;
+  char **argv;
+  char *save;
+  const char *p;
+  uint32_t *sp;
+  int argc = 0;
+  int i;
+
+  for (p = cmdline; *p != '\0'; p++)
+    if (*p != ' ' && (p == cmdline || p[-1] == ' '))
+      argc++;
+
+  /* Include argv[argc], argv, argc, and the fake return address. */
+  if (aligned + (argc + 4) * sizeof (uint32_t) > PGSIZE)
+    return false;
+  memcpy (strings, cmdline, bytes);
+  argv = (char **) ((uint8_t *) *esp - aligned) - (argc + 1);
+  for (i = 0; i < argc; i++)
+    argv[i] = strtok_r (i == 0 ? strings : NULL, " ", &save);
+  argv[argc] = NULL;
+
+  sp = (uint32_t *) argv;
+  *--sp = (uint32_t) argv;
+  *--sp = argc;
+  *--sp = 0;
+  *esp = sp;
+  return true;
+}
+
+static void
+start_process (void *aux)
+{
+  struct child_status *child = aux;
   struct intr_frame if_;
   bool success;
 
-  /* Initialize interrupt frame and load executable. */
+  thread_current ()->as_child = child;
   memset (&if_, 0, sizeof if_);
   if_.gs = if_.fs = if_.es = if_.ds = if_.ss = SEL_UDSEG;
   if_.cs = SEL_UCSEG;
   if_.eflags = FLAG_IF | FLAG_MBS;
-  success = load (file_name, &if_.eip, &if_.esp);
 
-  /* If load failed, quit. */
-  palloc_free_page (file_name);
-  if (!success) 
+  lock_acquire (&filesys_lock);
+  success = load (thread_name (), &if_.eip, &if_.esp);
+  lock_release (&filesys_lock);
+  if (success)
+    success = push_arguments (child->cmdline, &if_.esp);
+  palloc_free_page (child->cmdline);
+  child->cmdline = NULL;
+  child->load_ok = success;
+  sema_up (&child->loaded);
+  if (!success)
     thread_exit ();
 
   /* Start the user process by simulating a return from an
@@ -81,14 +174,35 @@ start_process (void *file_name_)
    exception), returns -1.  If TID is invalid or if it was not a
    child of the calling process, or if process_wait() has already
    been successfully called for the given TID, returns -1
-   immediately, without waiting.
-
-   This function will be implemented in problem 2-2.  For now, it
-   does nothing. */
+   immediately, without waiting. */
 int
-process_wait (tid_t child_tid UNUSED) 
+process_wait (tid_t child_tid)
 {
+  struct list *children = &thread_current ()->children;
+  struct list_elem *e;
+
+  for (e = list_begin (children); e != list_end (children); e = list_next (e))
+    {
+      struct child_status *child = list_entry (e, struct child_status, elem);
+      if (child->tid == child_tid)
+        {
+          int status;
+          list_remove (e);
+          sema_down (&child->exited);
+          status = child->exit_code;
+          release_child (child);
+          return status;
+        }
+    }
   return -1;
+}
+
+/* Only an explicit exit system call overrides the default status -1. */
+void
+process_terminate (int status)
+{
+  thread_current ()->as_child->exit_code = status;
+  thread_exit ();
 }
 
 /* Free the current process's resources. */
@@ -96,7 +210,19 @@ void
 process_exit (void)
 {
   struct thread *cur = thread_current ();
+  struct child_status *self = cur->as_child;
   uint32_t *pd;
+
+  while (!list_empty (&cur->children))
+    release_child (list_entry (list_pop_front (&cur->children),
+                               struct child_status, elem));
+
+  if (self != NULL)
+    {
+      if (self->load_ok)
+        printf ("%s: exit(%d)\n", cur->name, self->exit_code);
+      syscall_close_files ();
+    }
 
   /* Destroy the current process's page directory and switch back
      to the kernel-only page directory. */
@@ -113,6 +239,13 @@ process_exit (void)
       cur->pagedir = NULL;
       pagedir_activate (NULL);
       pagedir_destroy (pd);
+    }
+
+  /* The parent can safely reuse our resources once wait returns. */
+  if (self != NULL)
+    {
+      sema_up (&self->exited);
+      release_child (self);
     }
 }
 
@@ -311,8 +444,13 @@ load (const char *file_name, void (**eip) (void), void **esp)
   success = true;
 
  done:
-  /* We arrive here whether the load is successful or not. */
-  file_close (file);
+  if (success)
+    {
+      file_deny_write (file);
+      t->executable = file;
+    }
+  else
+    file_close (file);
   return success;
 }
 

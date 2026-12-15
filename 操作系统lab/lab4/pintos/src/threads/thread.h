@@ -114,6 +114,10 @@ struct thread
 #ifdef USERPROG
     /* Owned by userprog/process.c. */
     uint32_t *pagedir;                  /* Page directory. */
+    struct list children;               /* Unwaited direct children. */
+    struct child_status *as_child;      /* Shared with our parent. */
+    struct file *executable;            /* Write-denied until exit. */
+    struct file **fd_table;             /* Allocated on first open. */
 #endif
 
     /* Owned by thread.c. */

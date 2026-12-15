@@ -1,0 +1,613 @@
+--- a/src/threads/thread.c
++++ b/src/threads/thread.c
+@@ -705,6 +705,9 @@
+   t->priority = priority;
+   t->base_priority = priority;
+   list_init (&t->locks);
++#ifdef USERPROG
++  list_init (&t->children);
++#endif
+   t->waiting_lock = NULL;
+   t->magic = THREAD_MAGIC;
+ 
+--- a/src/threads/thread.h
++++ b/src/threads/thread.h
+@@ -114,6 +114,10 @@
+ #ifdef USERPROG
+     /* Owned by userprog/process.c. */
+     uint32_t *pagedir;                  /* Page directory. */
++    struct list children;               /* Unwaited direct children. */
++    struct child_status *as_child;      /* Shared with our parent. */
++    struct file *executable;            /* Write-denied until exit. */
++    struct file **fd_table;             /* Allocated on first open. */
+ #endif
+ 
+     /* Owned by thread.c. */
+--- a/src/userprog/exception.c
++++ b/src/userprog/exception.c
+@@ -84,11 +84,7 @@
+   switch (f->cs)
+     {
+     case SEL_UCSEG:
+-      /* User's code segment, so it's a user exception, as we
+-         expected.  Kill the user process.  */
+-      printf ("%s: dying due to interrupt %#04x (%s).\n",
+-              thread_name (), f->vec_no, intr_name (f->vec_no));
+-      intr_dump_frame (f);
++      /* process_exit() reports -1 for an abnormal termination. */
+       thread_exit (); 
+ 
+     case SEL_KCSEG:
+@@ -142,6 +138,8 @@
+ 
+   /* Count page faults. */
+   page_fault_cnt++;
++  if (f->cs == SEL_UCSEG)
++    thread_exit ();
+ 
+   /* Determine cause. */
+   not_present = (f->error_code & PF_P) == 0;
+--- a/src/userprog/pagedir.c
++++ b/src/userprog/pagedir.c
+@@ -136,6 +136,15 @@
+     return NULL;
+ }
+ 
++/* A read() destination must be a present, writable user page. */
++bool
++pagedir_is_writable (uint32_t *pd, const void *upage)
++{
++  const uint32_t mask = PTE_P | PTE_U | PTE_W;
++  uint32_t *pte = lookup_page (pd, upage, false);
++  return pte != NULL && (*pte & mask) == mask;
++}
++
+ /* Marks user virtual page UPAGE "not present" in page
+    directory PD.  Later accesses to the page will fault.  Other
+    bits in the page table entry are preserved.
+--- a/src/userprog/pagedir.h
++++ b/src/userprog/pagedir.h
+@@ -8,6 +8,7 @@
+ void pagedir_destroy (uint32_t *pd);
+ bool pagedir_set_page (uint32_t *pd, void *upage, void *kpage, bool rw);
+ void *pagedir_get_page (uint32_t *pd, const void *upage);
++bool pagedir_is_writable (uint32_t *pd, const void *upage);
+ void pagedir_clear_page (uint32_t *pd, void *upage);
+ bool pagedir_is_dirty (uint32_t *pd, const void *upage);
+ void pagedir_set_dirty (uint32_t *pd, const void *upage, bool dirty);
+--- a/src/userprog/process.c
++++ b/src/userprog/process.c
+@@ -7,6 +7,7 @@
+ #include <string.h>
+ #include "userprog/gdt.h"
+ #include "userprog/pagedir.h"
++#include "userprog/syscall.h"
+ #include "userprog/tss.h"
+ #include "filesys/directory.h"
+ #include "filesys/file.h"
+@@ -14,6 +15,7 @@
+ #include "threads/flags.h"
+ #include "threads/init.h"
+ #include "threads/interrupt.h"
++#include "threads/malloc.h"
+ #include "threads/palloc.h"
+ #include "threads/thread.h"
+ #include "threads/vaddr.h"
+@@ -21,49 +23,140 @@
+ static thread_func start_process NO_RETURN;
+ static bool load (const char *cmdline, void (**eip) (void), void **esp);
+ 
+-/* Starts a new thread running a user program loaded from
+-   FILENAME.  The new thread may be scheduled (and may even exit)
+-   before process_execute() returns.  Returns the new process's
+-   thread id, or TID_ERROR if the thread cannot be created. */
++/* The parent and child each own one reference.  Neither thread needs
++   to keep the other's kernel stack alive after it exits. */
++struct child_status
++  {
++    struct list_elem elem;
++    tid_t tid;
++    int refs;
++    char *cmdline;
++    struct semaphore loaded;
++    bool load_ok;
++    struct semaphore exited;
++    int exit_code;
++  };
++
++static void
++release_child (struct child_status *child)
++{
++  enum intr_level old = intr_disable ();
++  bool last = --child->refs == 0;
++  intr_set_level (old);
++  if (last)
++    free (child);
++}
++
++/* Copy the command line before starting the child.  Only the first
++   word is a file name, and it must fit in a directory entry. */
+ tid_t
+-process_execute (const char *file_name) 
++process_execute (const char *cmdline)
+ {
+-  char *fn_copy;
++  char name[NAME_MAX + 1];
++  struct child_status *child;
++  size_t len;
+   tid_t tid;
+ 
+-  /* Make a copy of FILE_NAME.
+-     Otherwise there's a race between the caller and load(). */
+-  fn_copy = palloc_get_page (0);
+-  if (fn_copy == NULL)
++  cmdline += strspn (cmdline, " ");
++  len = strcspn (cmdline, " ");
++  if (len == 0 || len > NAME_MAX || strlen (cmdline) >= PGSIZE)
+     return TID_ERROR;
+-  strlcpy (fn_copy, file_name, PGSIZE);
++  memcpy (name, cmdline, len);
++  name[len] = '\0';
++
++  child = malloc (sizeof *child);
++  if (child == NULL)
++    return TID_ERROR;
++  child->cmdline = palloc_get_page (0);
++  if (child->cmdline == NULL)
++    {
++      free (child);
++      return TID_ERROR;
++    }
++  strlcpy (child->cmdline, cmdline, PGSIZE);
++  child->refs = 2;
++  child->exit_code = -1;
++  sema_init (&child->loaded, 0);
++  sema_init (&child->exited, 0);
+ 
+-  /* Create a new thread to execute FILE_NAME. */
+-  tid = thread_create (file_name, PRI_DEFAULT, start_process, fn_copy);
++  tid = thread_create (name, PRI_DEFAULT, start_process, child);
+   if (tid == TID_ERROR)
+-    palloc_free_page (fn_copy); 
++    {
++      palloc_free_page (child->cmdline);
++      free (child);
++      return TID_ERROR;
++    }
++
++  child->tid = tid;
++  list_push_back (&thread_current ()->children, &child->elem);
++  sema_down (&child->loaded);
++  if (!child->load_ok)
++    {
++      process_wait (tid);
++      return TID_ERROR;
++    }
+   return tid;
+ }
+ 
+-/* A thread function that loads a user process and starts it
+-   running. */
++/* Put strings at the top of the zeroed stack page.  Reserve the
++   pointer array below them, so argc needs no fixed kernel limit. */
++static bool
++push_arguments (const char *cmdline, void **esp)
++{
++  size_t bytes = strlen (cmdline) + 1;
++  size_t aligned = ROUND_UP (bytes, sizeof (uint32_t));
++  char *strings = (char *) *esp - bytes;
++  char **argv;
++  char *save;
++  const char *p;
++  uint32_t *sp;
++  int argc = 0;
++  int i;
++
++  for (p = cmdline; *p != '\0'; p++)
++    if (*p != ' ' && (p == cmdline || p[-1] == ' '))
++      argc++;
++
++  /* Include argv[argc], argv, argc, and the fake return address. */
++  if (aligned + (argc + 4) * sizeof (uint32_t) > PGSIZE)
++    return false;
++  memcpy (strings, cmdline, bytes);
++  argv = (char **) ((uint8_t *) *esp - aligned) - (argc + 1);
++  for (i = 0; i < argc; i++)
++    argv[i] = strtok_r (i == 0 ? strings : NULL, " ", &save);
++  argv[argc] = NULL;
++
++  sp = (uint32_t *) argv;
++  *--sp = (uint32_t) argv;
++  *--sp = argc;
++  *--sp = 0;
++  *esp = sp;
++  return true;
++}
++
+ static void
+-start_process (void *file_name_)
++start_process (void *aux)
+ {
+-  char *file_name = file_name_;
++  struct child_status *child = aux;
+   struct intr_frame if_;
+   bool success;
+ 
+-  /* Initialize interrupt frame and load executable. */
++  thread_current ()->as_child = child;
+   memset (&if_, 0, sizeof if_);
+   if_.gs = if_.fs = if_.es = if_.ds = if_.ss = SEL_UDSEG;
+   if_.cs = SEL_UCSEG;
+   if_.eflags = FLAG_IF | FLAG_MBS;
+-  success = load (file_name, &if_.eip, &if_.esp);
+ 
+-  /* If load failed, quit. */
+-  palloc_free_page (file_name);
+-  if (!success) 
++  lock_acquire (&filesys_lock);
++  success = load (thread_name (), &if_.eip, &if_.esp);
++  lock_release (&filesys_lock);
++  if (success)
++    success = push_arguments (child->cmdline, &if_.esp);
++  palloc_free_page (child->cmdline);
++  child->cmdline = NULL;
++  child->load_ok = success;
++  sema_up (&child->loaded);
++  if (!success)
+     thread_exit ();
+ 
+   /* Start the user process by simulating a return from an
+@@ -81,23 +174,56 @@
+    exception), returns -1.  If TID is invalid or if it was not a
+    child of the calling process, or if process_wait() has already
+    been successfully called for the given TID, returns -1
+-   immediately, without waiting.
+-
+-   This function will be implemented in problem 2-2.  For now, it
+-   does nothing. */
++   immediately, without waiting. */
+ int
+-process_wait (tid_t child_tid UNUSED) 
++process_wait (tid_t child_tid)
+ {
++  struct list *children = &thread_current ()->children;
++  struct list_elem *e;
++
++  for (e = list_begin (children); e != list_end (children); e = list_next (e))
++    {
++      struct child_status *child = list_entry (e, struct child_status, elem);
++      if (child->tid == child_tid)
++        {
++          int status;
++          list_remove (e);
++          sema_down (&child->exited);
++          status = child->exit_code;
++          release_child (child);
++          return status;
++        }
++    }
+   return -1;
+ }
+ 
++/* Only an explicit exit system call overrides the default status -1. */
++void
++process_terminate (int status)
++{
++  thread_current ()->as_child->exit_code = status;
++  thread_exit ();
++}
++
+ /* Free the current process's resources. */
+ void
+ process_exit (void)
+ {
+   struct thread *cur = thread_current ();
++  struct child_status *self = cur->as_child;
+   uint32_t *pd;
+ 
++  while (!list_empty (&cur->children))
++    release_child (list_entry (list_pop_front (&cur->children),
++                               struct child_status, elem));
++
++  if (self != NULL)
++    {
++      if (self->load_ok)
++        printf ("%s: exit(%d)\n", cur->name, self->exit_code);
++      syscall_close_files ();
++    }
++
+   /* Destroy the current process's page directory and switch back
+      to the kernel-only page directory. */
+   pd = cur->pagedir;
+@@ -114,6 +240,13 @@
+       pagedir_activate (NULL);
+       pagedir_destroy (pd);
+     }
++
++  /* The parent can safely reuse our resources once wait returns. */
++  if (self != NULL)
++    {
++      sema_up (&self->exited);
++      release_child (self);
++    }
+ }
+ 
+ /* Sets up the CPU for running user code in the current
+@@ -311,8 +444,13 @@
+   success = true;
+ 
+  done:
+-  /* We arrive here whether the load is successful or not. */
+-  file_close (file);
++  if (success)
++    {
++      file_deny_write (file);
++      t->executable = file;
++    }
++  else
++    file_close (file);
+   return success;
+ }
+ 
+--- a/src/userprog/process.h
++++ b/src/userprog/process.h
+@@ -3,8 +3,9 @@
+ 
+ #include "threads/thread.h"
+ 
+-tid_t process_execute (const char *file_name);
++tid_t process_execute (const char *cmdline);
+ int process_wait (tid_t);
++void process_terminate (int status) NO_RETURN;
+ void process_exit (void);
+ void process_activate (void);
+ 
+--- a/src/userprog/syscall.c
++++ b/src/userprog/syscall.c
+@@ -1,20 +1,229 @@
+ #include "userprog/syscall.h"
++#include <limits.h>
+ #include <stdio.h>
++#include <string.h>
+ #include <syscall-nr.h>
++#include "devices/input.h"
++#include "devices/shutdown.h"
++#include "filesys/directory.h"
++#include "filesys/file.h"
++#include "filesys/filesys.h"
+ #include "threads/interrupt.h"
++#include "threads/palloc.h"
+ #include "threads/thread.h"
++#include "threads/vaddr.h"
++#include "userprog/pagedir.h"
++#include "userprog/process.h"
+ 
++/* The loader and file system calls share this lock. */
++struct lock filesys_lock;
+ static void syscall_handler (struct intr_frame *);
+ 
+ void
+-syscall_init (void) 
++syscall_init (void)
+ {
++  lock_init (&filesys_lock);
+   intr_register_int (0x30, 3, INTR_ON, syscall_handler, "syscall");
+ }
+ 
++/* Check every page before touching the buffer or taking any file
++   system lock.  Subtraction avoids wrapping the end address. */
+ static void
+-syscall_handler (struct intr_frame *f UNUSED) 
++check_buffer (const void *buffer, size_t size, bool writable)
+ {
+-  printf ("system call!\n");
+-  thread_exit ();
++  uint32_t *pd = thread_current ()->pagedir;
++  uintptr_t start = (uintptr_t) buffer;
++  uintptr_t page;
++
++  if (size == 0)
++    return;
++  if (!is_user_vaddr (buffer) || size > (uintptr_t) PHYS_BASE - start)
++    thread_exit ();
++
++  for (page = (uintptr_t) pg_round_down (buffer); page < start + size;
++       page += PGSIZE)
++    {
++      const void *addr = (const void *) page;
++      if (writable ? !pagedir_is_writable (pd, addr)
++                   : pagedir_get_page (pd, addr) == NULL)
++        thread_exit ();
++    }
++}
++
++/* Scan only the part of the string on a verified page. */
++static void
++check_string (const char *s)
++{
++  for (;;)
++    {
++      size_t left = PGSIZE - pg_ofs (s);
++      check_buffer (s, left, false);
++      if (memchr (s, '\0', left) != NULL)
++        return;
++      s += left;
++    }
++}
++
++/* Each process has its own table.  Reserve 0 and 1 for the console. */
++#define FD_COUNT (PGSIZE / sizeof (struct file *))
++
++static int
++open_file (const char *name)
++{
++  struct thread *cur = thread_current ();
++  unsigned fd;
++
++  if (cur->fd_table == NULL)
++    {
++      cur->fd_table = palloc_get_page (PAL_ZERO);
++      if (cur->fd_table == NULL)
++        return -1;
++    }
++  for (fd = 2; fd < FD_COUNT; fd++)
++    if (cur->fd_table[fd] == NULL)
++      {
++        cur->fd_table[fd] = filesys_open (name);
++        if (cur->fd_table[fd] == NULL)
++          return -1;
++        return fd;
++      }
++  return -1;
++}
++
++/* Also called for interrupted processes and partial loads. */
++void
++syscall_close_files (void)
++{
++  struct thread *cur = thread_current ();
++  unsigned fd;
++
++  lock_acquire (&filesys_lock);
++  if (cur->fd_table != NULL)
++    {
++      for (fd = 2; fd < FD_COUNT; fd++)
++        if (cur->fd_table[fd] != NULL)
++          file_close (cur->fd_table[fd]);
++      palloc_free_page (cur->fd_table);
++      cur->fd_table = NULL;
++    }
++  file_close (cur->executable);
++  cur->executable = NULL;
++  lock_release (&filesys_lock);
++}
++
++/* Called with filesys_lock held and all user addresses validated. */
++static int
++file_syscall (unsigned number, const uint32_t args[])
++{
++  struct file **table = thread_current ()->fd_table;
++  unsigned fd = args[0];
++  struct file *file;
++  const char *name = (const char *) args[0];
++
++  switch (number)
++    {
++    case SYS_CREATE:
++      return *name != '\0' && strlen (name) <= NAME_MAX && args[1] <= INT_MAX
++             && filesys_create (name, args[1]);
++    case SYS_REMOVE:
++      return filesys_remove (name);
++    case SYS_OPEN:
++      return open_file (name);
++    }
++
++  if (fd < 2 || fd >= FD_COUNT || table == NULL || table[fd] == NULL)
++    return -1;
++  file = table[fd];
++  switch (number)
++    {
++    case SYS_FILESIZE:
++      return file_length (file);
++    case SYS_READ:
++      return file_read (file, (void *) args[1], args[2]);
++    case SYS_WRITE:
++      return file_write (file, (const void *) args[1], args[2]);
++    case SYS_SEEK:
++      if (args[1] <= INT_MAX)
++        file_seek (file, args[1]);
++      return 0;
++    case SYS_TELL:
++      return file_tell (file);
++    case SYS_CLOSE:
++      table[fd] = NULL;
++      file_close (file);
++      return 0;
++    default:
++      NOT_REACHED ();
++    }
++}
++
++static void
++syscall_handler (struct intr_frame *f)
++{
++  static const uint8_t argc[] =
++    {
++      [SYS_HALT] = 0, [SYS_EXIT] = 1, [SYS_EXEC] = 1, [SYS_WAIT] = 1,
++      [SYS_CREATE] = 2, [SYS_REMOVE] = 1, [SYS_OPEN] = 1, [SYS_FILESIZE] = 1,
++      [SYS_READ] = 3, [SYS_WRITE] = 3, [SYS_SEEK] = 2, [SYS_TELL] = 1,
++      [SYS_CLOSE] = 1
++    };
++  uint32_t number, args[3];
++  const uint8_t *stack = f->esp;
++  size_t bytes;
++
++  /* Even a single word may be unaligned and cross a page boundary. */
++  check_buffer (stack, sizeof number, false);
++  memcpy (&number, stack, sizeof number);
++  if (number >= sizeof argc / sizeof *argc)
++    thread_exit ();
++  bytes = argc[number] * sizeof *args;
++  check_buffer (stack + sizeof number, bytes, false);
++  memcpy (args, stack + sizeof number, bytes);
++
++  switch (number)
++    {
++    case SYS_HALT:
++      shutdown_power_off ();
++    case SYS_EXIT:
++      process_terminate ((int) args[0]);
++    case SYS_EXEC:
++      check_string ((const char *) args[0]);
++      f->eax = process_execute ((const char *) args[0]);
++      return;
++    case SYS_WAIT:
++      f->eax = process_wait ((tid_t) args[0]);
++      return;
++    case SYS_CREATE:
++    case SYS_REMOVE:
++    case SYS_OPEN:
++      check_string ((const char *) args[0]);
++      break;
++    case SYS_READ:
++    case SYS_WRITE:
++      {
++        char *buffer = (char *) args[1];
++        unsigned size = args[2];
++        check_buffer (buffer, size, number == SYS_READ);
++        if (number == SYS_READ && args[0] == STDIN_FILENO)
++          {
++            unsigned i;
++            for (i = 0; i < size; i++)
++              buffer[i] = input_getc ();
++            f->eax = size;
++            return;
++          }
++        if (number == SYS_WRITE && args[0] == STDOUT_FILENO)
++          {
++            putbuf (buffer, size);
++            f->eax = size;
++            return;
++          }
++        break;
++      }
++    }
++
++  /* Never hold the file system lock across exec, wait or console I/O. */
++  lock_acquire (&filesys_lock);
++  f->eax = file_syscall (number, args);
++  lock_release (&filesys_lock);
+ }
+--- a/src/userprog/syscall.h
++++ b/src/userprog/syscall.h
+@@ -1,6 +1,10 @@
+ #ifndef USERPROG_SYSCALL_H
+ #define USERPROG_SYSCALL_H
+ 
++#include "threads/synch.h"
++
++extern struct lock filesys_lock;
+ void syscall_init (void);
++void syscall_close_files (void);
+ 
+ #endif /* userprog/syscall.h */
