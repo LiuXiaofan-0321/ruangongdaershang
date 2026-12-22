@@ -1,0 +1,14 @@
+Lab 7 Socket Programming 实验源码、实测抓包与截图证据包
+========================================================
+学号：10244602411  姓名：刘小凡  日期：2026-12-22
+
+目录说明：
+- src/server.c              : TCP 服务端（默认单工无交错原子输出 + 可选 -d 双工 poll() 模式）
+- src/client.c              : TCP 客户端（getaddrinfo + 双回车不发送控制序列 + EOF 透传 + -d 双工）
+- src/Makefile              : gcc -Wall -Wextra -Werror -O2 -std=c11 构建脚本
+- captures/Lab7_Socket.pcapng : Kali WSL2 环回口 lo 实测抓包（303 帧，9 条 TCP 流，零丢包）
+- evidence/01..10_*.png     : 10 张真实软件截图（4 张 WSL 编译/测试输出 + 6 张 Wireshark 界面与 I/O 图表）
+- evidence/fig_socket_*.png : 3 张原创架构、并发重叠/双工时序与 25 KB 分段对比图
+- logs/*.log & payload_25k.txt : 完整编译/异常/功能实测原始日志与 25,647 B SHA-256 校验样本
+- facts.json                : analyze.py 解析 pcapng 生成的全量统计数据
+- scripts/*.py & *.sh       : 测试编排、抓包解析、原创制图、报告生成与合规性校验脚本

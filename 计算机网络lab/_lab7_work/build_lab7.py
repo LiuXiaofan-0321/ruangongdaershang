@@ -318,25 +318,23 @@ def build_content(doc):
         "还有个有意思的小细节：Test 2 第 5 帧客户端把最后 19 B 正文（Second line check.\\n）和 FIN 标志合并成了一个 [FIN, PSH, ACK] 发出去，"
         "服务端直接回 ACK=45（1 + 24 + 19 + 1），干脆利落。"
     )
-    figure("05_ws_overview.png", "图 4-4 Lab7_Socket.pcapng 抓包总览（前 12 帧覆盖 Stream 0 全程与 Stream 1 建连）", width_cm=14.4)
-    figure("06_ws_stream0_handshake.png", "图 4-5 筛选 tcp.stream==0 查看环回握手详情（MSS=65495，帧 5 合并 FIN+PSH）", width_cm=14.4)
-
     para(
         "再看 Test 3 大文本（Stream 1，筛选 tcp.stream==1 && tcp.len>0）和并发测试（Stream 2 与 Stream 3）："
         "图 4-6 里 25,647 B 一共分成了 39 个上行数据段，开篇第 12–34 帧是整整齐齐的 83 B 单行 [PSH, ACK]；"
         "而图 4-7 则拍到了最关键的并发证据——就在 Stream 2（端口 58928）还在连续发数据的 1.146316 s 时刻，"
         "Stream 3（端口 58930）在第 109–110 帧已经完成了自己的 SYN/SYN-ACK 握手，两边帧号在列表里实实在在地交错穿插着。"
     )
-    figure("07_ws_stream1_25k.png", "图 4-6 Stream 1（25,647 B 管道传输）39 个上行数据段列表与第 12 帧载荷预览", width_cm=14.4)
-    figure("08_ws_concurrent_overlap.png", "图 4-7 筛选 tcp.stream==2 || tcp.stream==3：第 109–110 帧证实两客户端真实并发重叠", width_cm=14.4)
-
     para(
         "最后查看双工模式 Stream 8（端口 7702）与整份抓包的 I/O 图表：图 4-8 里 14 帧清晰地交替出现了 38550→7702（36 B、36 B）与 7702→38550（33 B、39 B）四个双向数据帧，"
         "左下角 ASCII 栏还能直接读出 \"Client msg #1: Hello duplex server!\"。"
         "图 4-9 的 I/O 图表则跟上一次 Lab 6 公网下载形成鲜明反差——底部代表 TCP Errors 的红色柱状区干干净净一片空白，全流零重传、零乱序、零零窗口。"
     )
-    figure("09_ws_duplex_stream8.png", "图 4-8 Stream 8（-d 双工模式，端口 7702）双向数据交替发送与载荷实拍", width_cm=14.4)
-    figure("10_ws_io_graph.png", "图 4-9 Wireshark I/O 图表（0–4 s 包率分布，TCP Errors 全程为 0）", width_cm=14.0)
+    figure("05_ws_overview.png", "图 4-4 Lab7_Socket.pcapng 抓包总览（前 12 帧覆盖 Stream 0 全程与 Stream 1 建连）", width_cm=15.6)
+    figure("06_ws_stream0_handshake.png", "图 4-5 筛选 tcp.stream==0 查看环回握手详情（MSS=65495，帧 5 合并 FIN+PSH）", width_cm=15.6)
+    figure("07_ws_stream1_25k.png", "图 4-6 Stream 1（25,647 B 管道传输）39 个上行数据段列表与第 12 帧载荷预览", width_cm=15.6)
+    figure("08_ws_concurrent_overlap.png", "图 4-7 筛选 tcp.stream==2 || tcp.stream==3：第 109–110 帧证实两客户端真实并发重叠", width_cm=15.6)
+    figure("09_ws_duplex_stream8.png", "图 4-8 Stream 8（-d 双工模式，端口 7702）双向数据交替发送与载荷实拍", width_cm=15.6)
+    figure("10_ws_io_graph.png", "图 4-9 Wireshark I/O 图表（0–4 s 包率分布，TCP Errors 全程为 0）", width_cm=14.6)
 
     # ================= 五、必做题目与解答 =================
     sec(5)
@@ -359,9 +357,9 @@ def build_content(doc):
             ["管道读至 EOF 仍完整发送退出", "fgets 遇 EOF 自然收尾关闭连接", "25,647 B 管道传输 SHA-256 全匹配（图 4-2）", "通过"],
             ["client 参数/域名错误提示并退出", "getaddrinfo() + 端口校验写 stderr", "3 类异常用例均退出码 1（图 4-1）", "通过"],
             ["测试 ≥20 KB 长消息与 ≥5 并发", "payload_25k.txt + c1–c5 后台并发", "25,647 B & 5 并发均 100% 通过（表 5-2）", "通过"],
-            ["【+5 加分】支持全双工通信", "可选 -d 模式 + poll() 双向事件循环", "Stream 8 双向 72 B ↔ 72 B（图 4-8/5-1）", "达成"],
+            ["【+5 加分】支持全双工通信", "可选 -d 模式 + poll() 双向事件循环", "Stream 8 双向 72 B <-> 72 B（图 4-8/5-1）", "达成"],
         ],
-        [4.1, 3.8, 5.2, 1.3],
+        [3.9, 3.8, 5.4, 1.3],
         size=8.0,
     )
 
@@ -382,7 +380,7 @@ def build_content(doc):
              f"{s['hs_rtt_ms']} ms", f"{s['duration_ms']} ms"]
             for s in F["streams"]
         ],
-        [0.9, 3.5, 2.2, 2.1, 2.1, 1.4, 1.5, 1.6],
+        [0.9, 3.25, 2.2, 2.1, 2.1, 1.4, 1.5, 1.85],
         size=8.0,
     )
     figure("fig_socket_streams_timeline.png", "图 5-1 Test 4 五客户端并发重叠时间轴（左）与 Test 5 双工双向帧序列（右）", width_cm=14.6)
@@ -418,7 +416,7 @@ def build_content(doc):
         "本次实验在 Kali Linux WSL2 下独立完成了 server.c、client.c 与 Makefile 的编写、严格编译（-Wall -Wextra -Werror 零警告）及全部功能与压力验证。"
         f"7 类异常输入/端口占用场景均输出明确 stderr 提示并以退出码 1 结束；短消息双击回车准确截断控制序列（接收 43 B）；"
         f"25,647 B 管道长文本收发 SHA-256（{P25['sha256'][:16]}...）逐字节一致；5 并发客户端总计 7,520 B 零丢包零交错；"
-        "可选 -d 双工模式实现双向实时收发（72 B ↔ 72 B）。配套 303 帧环回抓包（9 条 TCP 流）完整印证了上述全部行为，且全程零重传、零乱序、零异常 RST。"
+        "可选 -d 双工模式实现双向实时收发（72 B <-> 72 B）。配套 303 帧环回抓包（9 条 TCP 流）完整印证了上述全部行为，且全程零重传、零乱序、零异常 RST。"
     )
     heading("6.2 工程复盘与心得体会", 11)
     para(
@@ -459,7 +457,28 @@ def build_content(doc):
         "tcpdump -i lo -nn -s 0 \"(tcp port 7701 or tcp port 7702)\" -w Lab7_Socket.pcapng",
         "tcp.stream==0  |  tcp.stream==1 && tcp.len>0  |  tcp.stream==2 || tcp.stream==3  |  tcp.stream==8",
     ], size=8.5)
-    para("附录 C  参考资料", indent=False, bold=True)
+    para("附录 C  核心源码节选（完整文件见交付包 src/ 目录）", indent=False, bold=True)
+    mono([
+        "// server.c: 串行原子输出（修复 fputs 越界）与 accept 地址长度初始化",
+        "struct sockaddr_storage peer; socklen_t peer_len = sizeof(peer);",
+        "int client_fd = accept(listen_fd, (struct sockaddr *)&peer, &peer_len);",
+        "while ((n = recv(client_fd, buf, sizeof(buf), 0)) > 0) {",
+        "    fwrite(buf, 1, (size_t)n, stdout); fflush(stdout);",
+        "}",
+        "",
+        "// client.c: 拦截双击回车空行（不发送控制序列），管道 EOF 自然结束",
+        "while (fgets(buf, sizeof(buf), stdin) != NULL) {",
+        "    size_t len = strlen(buf);",
+        "    if (prev_ended_nl && (strcmp(buf, \"\\n\") == 0 || strcmp(buf, \"\\r\\n\") == 0)) break;",
+        "    send_all(sock, buf, len);",
+        "    prev_ended_nl = (len > 0 && buf[len - 1] == '\\n');",
+        "}",
+        "",
+        "// server.c (-d 双工加分模式): poll() 同时监听套接字与标准输入",
+        "struct pollfd fds[2] = { {client_fd, POLLIN, 0}, {STDIN_FILENO, POLLIN, 0} };",
+        "if (poll(fds, 2, 200) > 0) { /* 任一侧可读即转发，EOF 时 shutdown(SHUT_WR) */ }",
+    ], size=7.8)
+    para("附录 D  参考资料", indent=False, bold=True)
     for t in [
         "[1] Peterson L L, Davie B S. Computer Networks: A Systems Approach (4th ed.), §1.3 simplex-talk.",
         "[2] Eddy W. RFC 9293: Transmission Control Protocol (TCP). IETF, 2022.",
