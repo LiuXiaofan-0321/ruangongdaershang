@@ -1,0 +1,10 @@
+=== ENVIRONMENT ===
+Linux lxfsadolbook 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 GNU/Linux
+gcc (Debian 15.2.0-7) 15.2.0
+
+$ make clean && make
+gcc -Wall -Wextra -Werror -O2 -std=c11 -o server server.c
+gcc -Wall -Wextra -Werror -O2 -std=c11 -o client client.c
+MAKE_EXIT=0
+-rwxr-xr-x 1 root root 17224 Dec 22 15:02 client
+-rwxr-xr-x 1 root root 17232 Dec 22 15:02 server

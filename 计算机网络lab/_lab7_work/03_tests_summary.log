@@ -1,0 +1,44 @@
+=== TEST 2: SHORT MESSAGE & DOUBLE-ENTER ===
+client_exit=0 received_bytes=43
+received_text:
+Hello Server from Lab7!
+Second line check.
+contains_SHOULD_NOT_BE_SENT=0
+
+=== TEST 3: LARGE MESSAGE (>20 KB) SHA-256 ===
+client_exit=0 bytes_received=25647
+sha256_in =b8896760fb95c5a4bd1e39a92541adf7694a48daf73ae82cc75b827a2144cf98
+sha256_out=b8896760fb95c5a4bd1e39a92541adf7694a48daf73ae82cc75b827a2144cf98
+sha256_match=TRUE
+
+=== TEST 4: 5 SIMULTANEOUS CLIENTS ===
+wait_exit=0
+CLIENT 1: PASS (offset=0, len=1504)
+CLIENT 2: PASS (offset=1504, len=1504)
+CLIENT 3: PASS (offset=3008, len=1504)
+CLIENT 4: PASS (offset=4512, len=1504)
+CLIENT 5: PASS (offset=6016, len=1504)
+TOTAL_RECEIVED=7520 EXPECTED_TOTAL=7520 EXACT_MATCH=True
+ARRIVAL_ORDER=C1 -> C2 -> C3 -> C4 -> C5
+
+=== TEST 5: DUPLEX MODE (-d) ===
+client_exit=0
+--- server stdout received ---
+Client msg #1: Hello duplex server!
+Client msg #2: Sending second line.
+--- client stdout received ---
+Server reply #1: Loud and clear!
+Server reply #2: Duplex ACK confirmed.
+
+=== TEST 6: HOSTNAME localhost ===
+client_exit=0
+Hostname localhost resolution OK.
+
+=== SERVER STDERR (port 7701 / 7702) ===
+7701 err bytes=0
+7702 err bytes=0
+=== TCPDUMP ===
+tcpdump: listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+303 packets captured
+606 packets received by filter
+0 packets dropped by kernel
