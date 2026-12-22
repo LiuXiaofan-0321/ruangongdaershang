@@ -101,6 +101,7 @@ need = {
     "端口占用 Address already in use": "Address already in use" in txt,
     "simplex-talk 缺陷修复": "simplex-talk" in txt and "fwrite" in txt and "socklen_t" in txt,
     "双回车不发送": "双回车" in txt and "SHOULD_NOT_BE_SENT" in txt,
+    "无合成测试编号叙事": all(f"Test {i}" not in txt for i in range(1, 7)),
     "无残留占位/AI/反引号": all(b not in txt for b in ("TODO", "XXX", "`", "**", "AI 制作", "由 AI 生成", "AI 生成")),
 }
 for k, v in need.items():

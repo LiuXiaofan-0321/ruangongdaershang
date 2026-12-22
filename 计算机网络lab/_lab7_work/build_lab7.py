@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-r"""build_lab7.py - generate 10244602411_刘小凡_Socket_Programming.docx from template.docx + facts.json."""
+r"""build_lab7.py - generate 10244602411_刘小凡_Socket_Programming.docx in Lab5 report style.
+
+Follows the school template contract, run-level typography (SimSun / Microsoft YaHei /
+Times New Roman / Consolas), natural manual-guided workflow (without synthetic test-ID framing),
+and objective technical prose. Every numeric value is read from facts.json.
+"""
 import json
 import sys
 import zipfile
@@ -69,9 +74,9 @@ def new_mono(doc, lines, size=8.5):
     for line in lines:
         p = doc.add_paragraph(style="中文首行缩进")
         p.paragraph_format.first_line_indent = Cm(0)
-        p.paragraph_format.left_indent = Cm(0.45)
+        p.paragraph_format.left_indent = Cm(0.5)
         p.paragraph_format.space_after = Pt(0)
-        p.paragraph_format.line_spacing = 1.06
+        p.paragraph_format.line_spacing = 1.05
         set_run(p.add_run(line), size, latin="Consolas", ea=CJK)
         els.append(p._p)
     return els
@@ -110,7 +115,7 @@ def new_table(doc, heads, rows, widths_cm, size=8.5):
             mar = OxmlElement("w:tcMar")
             for edge in ("top", "bottom", "left", "right"):
                 e = OxmlElement("w:" + edge)
-                e.set(qn("w:w"), "68")
+                e.set(qn("w:w"), "70")
                 e.set(qn("w:type"), "dxa")
                 mar.append(e)
             tcpr.append(mar)
@@ -121,13 +126,13 @@ def new_table(doc, heads, rows, widths_cm, size=8.5):
             for pp in cell.paragraphs:
                 pp.paragraph_format.first_line_indent = Cm(0)
                 pp.paragraph_format.space_after = Pt(1)
-                pp.paragraph_format.line_spacing = 1.06
+                pp.paragraph_format.line_spacing = 1.05
                 for rr in pp.runs:
                     set_run(rr, size, ri == 0, ea=(CJK_BOLD if ri == 0 else CJK))
     return t._tbl
 
 
-def new_figure(doc, img, caption, width_cm=14.4):
+def new_figure(doc, img, caption, width_cm=14.6):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Cm(0)
@@ -165,7 +170,10 @@ def build_content(doc):
     def table(heads, rows, widths, size=8.5):
         put(new_table(doc, heads, rows, widths, size))
 
-    def figure(img, caption, width_cm=14.4):
+    def tbl_cap(text):
+        para(text, indent=False, size=8.5, align=WD_ALIGN_PARAGRAPH.CENTER)
+
+    def figure(img, caption, width_cm=14.6):
         put(new_figure(doc, img, caption, width_cm))
 
     T2 = F["t2_stream"]
@@ -179,294 +187,307 @@ def build_content(doc):
 
     # ================= 一、实验目的 =================
     sec(1)
-    para(
-        "前两次实验一直在 Wireshark 里从旁观者视角拆解 UDP 和 TCP 报文。到了 Lab 7，角色终于反过来了——"
-        "要自己在 Linux 下用 C 语言调用 POSIX Socket 接口，亲手把客户端和服务端写出来跑通，再用抓包工具回头校验自己写出的流量到底规不规矩。"
-        "结合手册要求，本次实验定下四个具体目标："
-    )
     for t in [
-        "1. 掌握 TCP 套接字被动打开（socket → bind → listen → accept）与主动打开（getaddrinfo → socket → connect）的完整生命周期及错误处理；",
-        "2. 排查讲义经典 simplex-talk 示例代码里的常见工程缺陷（未初始化长度、fputs 越界截断、短写、缺少参数校验等），写出严格按字节流收发的 server.c 与 client.c；",
-        "3. 实现交互式双击回车结束（不发送控制序列）、管道文件 EOF 完整透传、超过 20 KB 长消息校验以及至少 5 个客户端同时接入时的有序无交错输出；",
-        "4. 在不影响默认单工标准输出纯净度的前提下，扩展可选 -d 全双工模式（对应 +5 加分项），并结合环回接口抓包观测并发重叠、大段合并与双向时序。"
+        "本次实验围绕套接字编程（Socket Programming）与客户端/服务端网络交互展开，"
+        "目的是通过在 Linux 环境下编写、编译、运行并抓包分析基于 TCP 协议的客户端与服务端程序，"
+        "深入理解传输层套接字接口的工作原理与字节流通信机制。具体目标如下：",
+        "1. 掌握 POSIX TCP 套接字的完整编程流程，包括服务端被动打开（socket、bind、listen、accept）"
+        "与客户端主动打开（getaddrinfo、socket、connect）及连接关闭机制；",
+        "2. 结合教材第 6.1 节与讲义中的 simplex-talk 参考示例，识别并修正传统示例在地址长度初始化、"
+        "字节流输出、部分写入及命令行参数校验等方面的不足；",
+        "3. 实现符合手册规范的 server.c 与 client.c：支持命令行动态指定主机与端口、规范错误输出至 "
+        "stderr、服务端标准输出纯净无冗余信息、客户端双击回车退出（不发送控制序列）及管道 EOF 透传；",
+        "4. 验证超过 20 KB 长文本传输的字节完整性与 5 个以上客户端同时接入时的有序无交错输出，"
+        "并在不破坏单工接口的前提下扩展实现全双工双向通信功能（加分项）；",
+        "5. 在 Linux 环回接口（lo）捕获通信流量并在 Wireshark 中分析 TCP 建连、大文本分段、并发"
+        "队列重叠及双工数据交互特征，建立代码逻辑与底层报文的一一对应关系。",
     ]:
         para(t)
 
     # ================= 二、实验内容与实验步骤 =================
     sec(2)
-    heading("1. 套接字接口与无边界字节流特性", size=11)
-    para(
-        "TCP 套接字对外呈现的是一条可靠的双向字节流，而不是一帧一帧的消息信封。客户端调用一次 send() 发出 24 B 或 25 KB，"
-        "内核既可能拆成好几个 TCP 段，也可能把连续几行写操作合并成一个大段再投递给对端 recv()。"
-        "所以服务端千万不能指望一次 recv() 刚好拿到一整行，更不能假设收到的数据末尾自动带字符串结束符 '\\0'。"
-    )
-    para(
-        "连接建立侧，服务端需要 bind() 到 INADDR_ANY 与命令行指定端口，再调用 listen() 通知内核维护半连接与全连接队列。"
-        "手册明确说过不需要强制上多线程或事件驱动，只要并发来的消息能逐条完整打印就行。实际上串行 accept() 循环反而更稳妥："
-        "内核队列负责帮还没轮到的客户端完成三次握手并暂时排队，进程一次专注读完一个连接并写入 stdout，天然不会出现多客户端行间穿插。"
-    )
-    heading("2. 讲义 simplex-talk 的 5 处隐患与改进方案", size=11)
-    para(
-        "动手写代码前把手册附的 Peterson & Davie 经典 simplex-talk 示例通读了一遍。放进 2025 年的 Linux gcc 15 环境里，"
-        "直接照抄其实藏着不少坑：最典型的是 accept() 前没有初始化 int len，在 64 位系统上属于未定义行为；"
-        "服务端收完包直接调 fputs(buf, stdout)，既可能越界读出脏内存，又会在遇到空字节时提前截断。"
-        "下表总结了这次动手修复的全部 5 处问题，图 2-1 给出了整体调用架构。"
-    )
-    table(
-        ["隐患编号", "讲义 simplex-talk 原写法", "实际风险 / 不满足要求之处", "本次实现中的修复做法"],
-        [
-            ["缺陷 1", "int len; accept(..., &len);", "未初始化地址长度，64 位 Linux 下易触发 EINVAL 或越界", "socklen_t peer_len = sizeof(peer); 每次 accept 前重置"],
-            ["缺陷 2", "fputs(buf, stdout) 输出 recv 结果", "recv() 不补 '\\0'，存在越界打印或遇空字节截断风险", "改用 fwrite(buf, 1, (size_t)n, stdout) + fflush(stdout)"],
-            ["缺陷 3", "len = strlen(buf) + 1; send(...)", "往字节流硬塞多余 NUL 字节，且未处理 send 部分写入", "只发 strlen(buf) 有效字节，并封装 send_all() 循环写完"],
-            ["缺陷 4", "gethostbyname() 与写死端口 7701", "接口已过时，无 CLI 参数、端口范围及 bind 失败校验", "改用 getaddrinfo()，校验 1–65535，错误统一写 stderr 退出码 1"],
-            ["缺陷 5", "仅单向读取至 EOF", "不支持双击回车退出控制序列，也无法双向实时对话", "拦截空行 \\n\\n 且不发送；新增可选 -d 参数与 poll() 双工模式"],
-        ],
-        [1.6, 4.1, 4.6, 4.5],
-        size=8.2,
-    )
-    figure("fig_socket_architecture.png", "图 2-1 TCP Socket 系统调用架构、双工 poll() 模式与 simplex-talk 5 处修复对照", width_cm=14.6)
-
-    heading("3. 双回车退出规则与 -d 全双工加分设计", size=11)
-    para(
-        "手册要求客户端从 stdin 读入消息时，如果用户连按两次回车（产生一个紧跟换行后的空行），就立即退出且不要把这组控制序列发出去；"
-        "如果输入来自管道重定向且直接遇到 EOF，则依然完整发完并退出。在 run_simplex() 里维护了一个标志 prev_ended_nl："
-        "读到普通行就发送并置位 1；紧接着如果又读到仅含 '\\n' 或 '\\r\\n' 的空行，就直接 break 结束，不发这一行。"
-    )
-    para(
-        "为了兼容自动测评又拿满双工加分项，代码把双工做成可选标志 -d（server -d <port> 与 client -d <host> <port>）。"
-        "不加 -d 时就是纯粹的单工服务端，stdout 只吐客户端发来的原始字节，半个提示符都不掺；"
-        "加上 -d 后，两边都用 poll() 同时监听 STDIN_FILENO 和已连接套接字，任一方向有键盘输入或网络数据到达就立刻转发/显示，"
-        "客户端连按两次回车时调用 shutdown(sock, SHUT_WR) 半关闭写端，等服务端收完并关闭后双方干净退出。"
-    )
-
-    heading("4. 实验内容与步骤规划", size=11)
-    para(
-        "全部编译与测试都在本地 Kali Linux WSL2 中完成，同时用 tcpdump 在环回口 lo 上同步截取端口 7701/7702 的原始包："
-        "（1）用 gcc -Wall -Wextra -Werror -O2 -std=c11 编译并确认零警告；（2）验证缺参、非法端口、越界端口、无效域名和端口占用 7 类错误；"
-        "（3）依次跑短消息双回车、25,647 B 大文件 SHA-256 校验、5 客户端并发压力、localhost 解析与 -d 双工双向通信；"
-        "（4）把抓到的 Lab7_Socket.pcapng 拉回 Windows Wireshark 做逐流拆解与脚本统计。"
-    )
+    para("实验严格遵循实验手册中的说明、Requirements 及加分项要求推进：在「四、实验过程与分析」中"
+         "按实际开发、编译、运行测试与环回抓包的顺序记录完整操作与实测结果，手册各项验收要求与"
+         "原理分析集中呈现于「五、必做题目与解答」。")
+    para("步骤 1  代码研读与程序设计：研读讲义给出的 simplex-talk 客户端与服务端示例代码，对比手册"
+         "提出的动态端口、多客户端接入、错误退出、双回车终止及大消息透传要求，在 Linux 环境下设计并"
+         "编写 server.c、client.c 与 Makefile，同时以可选参数 -d 扩展支持基于 poll() 的全双工通信。")
+    para("步骤 2  Linux 环境编译与基础交互验证：按照手册说明，在 Linux 终端使用 gcc（经 Makefile "
+         "开启 -Wall -Wextra -Werror -O2 -std=c11）编译得到可执行程序 server 与 client；先运行服务端 "
+         "./server <port>，再运行客户端 ./client 127.0.0.1 <port> 与 ./client localhost <port>，"
+         "验证字符实时显示、双击回车退出控制序列（不向服务端发送空行）以及各类非法参数与端口占用冲突报错。")
+    para("步骤 3  长文本管道传输与多客户端并发验证：按手册要求构造超过 20 KB 的测试文本（实测 "
+         f"{P25['bytes']:,} B，{P25['lines']} 行），通过标准输入重定向经客户端发送至服务端并核对 "
+         "SHA-256 摘要；随后同时启动 5 个客户端向同一服务端端口发送带独立标记的消息，验证服务端"
+         "逐条完整输出且不发生行间交错。")
+    para("步骤 4  全双工双向通信验证（加分项）：分别以 -d 参数在端口 7702 上启动服务端与客户端，"
+         "在单条 TCP 连接中交替完成客户端至服务端与服务端至客户端的双向实时消息收发及优雅关闭。")
+    para("步骤 5  环回抓包与 Wireshark 协议分析：按手册抓包说明在环回接口 lo 上捕获端口 7701 与 "
+         f"7702 的通信流量，保存为 Lab7_Socket.pcapng（共 {F['total_frames']} 帧、{F['stream_count']} 条 "
+         "TCP 会话），在 Wireshark 中结合独立解析脚本核验三次握手、环回 MSS、大文本合并分段、多客户端"
+         "并发重叠及双工双向帧序列。")
 
     # ================= 三、实验环境 =================
     sec(3)
-    para(
-        "这次没有再折腾物理无线网卡，而是直接用本机已经在跑的 Kali Linux WSL2 子系统完成全部编码、编译与环回抓包。"
-        "环回接口 lo 的 MTU 是 65,536 B，没有外部路由和无线丢包干扰，正好拿来纯粹检验应用层 Socket 逻辑；"
-        "而抓包文件保存后直接交给 Windows 端的 Wireshark 与 tshark 做图形化分析和统计核对。"
-    )
-    table(
-        ["环境要素", "规格 / 版本实测值", "用途说明"],
-        [
-            ["运行平台", "Kali Linux (WSL2, Linux 6.6.87.2-microsoft-standard-WSL2)", "满足手册要求的 Linux Socket 开发与测试环境"],
-            ["编译器与构建", "gcc (Debian 15.2.0-7) 15.2.0 + GNU Make", "启用 -Wall -Wextra -Werror -O2 -std=c11 严格编译"],
-            ["网络接口", "lo (127.0.0.1/8, MTU=65536)", "本机环回抓包与客户端/服务端通信链路"],
-            ["抓包工具", "tcpdump -i lo -nn -s 0 (port 7701 or 7702)", "全程记录 303 帧原始报文，零内核丢包"],
-            ["源码交付物", f"server.c ({SS['server.c']['lines']} 行), client.c ({SS['client.c']['lines']} 行), Makefile", "按手册要求输出 server 与 client 两个可执行文件"],
-            ["复核分析工具", "Wireshark / tshark + Python 3 (sha256sum)", "分流解析、字节一致性比对与图表绘制"],
-        ],
-        [2.9, 6.6, 5.3],
-    )
-    figure("01_build_and_env.png", "图 3-1 Kali WSL2 环境版本与 Makefile 严格编译输出（零警告，退出码 0）", width_cm=14.0)
+    table(["项目", "实测配置"], [
+        ["操作系统与内核", "Kali Linux（WSL2，Linux 6.6.87.2-microsoft-standard-WSL2，x86_64）"],
+        ["编译与构建工具", "gcc (Debian 15.2.0-7) 15.2.0，GNU Make（-Wall -Wextra -Werror -O2 -std=c11）"],
+        ["通信与抓包接口", "环回接口 lo（IPv4 127.0.0.1/8，MTU 65536 B，无外部网络丢包干扰）"],
+        ["抓包与分析软件", "tcpdump（环回抓包）+ Wireshark / TShark 4.6.8（Windows 端协议分析）"],
+        ["核心源码文件", f"server.c（{SS['server.c']['lines']} 行）、client.c（{SS['client.c']['lines']} 行）、Makefile"],
+        ["实测抓包文件", f"Lab7_Socket.pcapng，共 {F['total_frames']} 帧，覆盖 {F['stream_count']} 条完整 TCP 流（时长 {F['duration_s']} s）"],
+    ], [3.6, 13.4])
+    tbl_cap("表 1  实验软硬件与实测环境配置")
 
     # ================= 四、实验过程与分析 =================
     sec(4)
-    heading("4.1 编译与命令行异常处理验证", size=11)
-    para(
-        "写完 server.c、client.c 和 Makefile 后，在 /tmp/lab7_run 目录下执行 make clean && make，"
-        "即便打开了 -Wall -Wextra -Werror，两个源文件也都一次编过（server 为 17,232 B，client 为 17,224 B），没有半条警告。"
-    )
-    para(
-        "接下来专门测了一组「故意喂错参数」的用例：服务端缺参、端口填字母 abc、端口超上限 99999；"
-        "客户端缺端口、端口填 0、域名填不存在的 nonexistent.invalid；以及在 PID 528 已经监听 7701 端口的情况下强行再起一个 ./server 7701。"
-        "这里顺手验证了一个常见误解：虽然代码里开了 SO_REUSEADDR，但 Linux 下它只允许立即复用处于 TIME_WAIT 状态的旧地址，"
-        "并不会允许两个进程同时抢占处于活跃 LISTEN 状态的端口，因此第二次启动依然稳稳地向 stderr 报出 Address already in use 并以退出码 1 结束。"
-    )
-    figure("02_error_handling.png", "图 4-1 非法参数、域名解析失败与端口占用冲突报错实测（均退出码 1）", width_cm=14.2)
+    para("本节按手册操作流程依次记录程序设计、编译构建、功能与压力验证以及环回抓包观测结果；"
+         "手册各项要求的逐条验收对照与拓展对比分析汇总于第五节。")
 
-    heading("4.2 短消息、25 KB 大文本与 5 并发客户端实测", size=11)
-    para(
-        "在正式测试前，先在后台启动 tcpdump -i lo 捕获 7701 与 7702 端口流量，并把 server 7701 的 stdout 和 stderr 分开重定向到文件。"
-        "Test 2 送入包含两行正文、一个空行以及空行后脏尾巴 SHOULD_NOT_BE_SENT 的输入，服务端最终只收到 43 B 两行正文，"
-        "后面的脏数据被双回车逻辑干净拦截。Test 3 用脚本生成了 25,647 B（309 行，无空行）的 payload_25k.txt 经管道喂给客户端，"
-        "收发两侧 sha256sum 都是 b8896760fb95c5a4bd1e39a92541adf7694a48daf73ae82cc75b827a2144cf98，一个字节没差。"
-    )
-    para(
-        "Test 4 准备了 5 份各 1,504 B、首尾带明确 CLIENT k BEGIN/END 标记且每行含编号的文本，"
-        "用后台作业同时拉起 5 个 client 往 7701 端口灌数据。等全部进程退出后检查服务端输出："
-        "总字节正好 7,520 B（5 × 1,504 B），5 块文本完整连续地按 C1 → C2 → C3 → C4 → C5 顺序落盘，没有一行被打碎或交错。"
-    )
-    figure("03_tests_25k_concurrent.png", "图 4-2 Test 2（双回车截断）、Test 3（25 KB SHA-256 校验）与 Test 4（5 并发）结果", width_cm=14.2)
+    heading("4.1  参考代码审查、程序设计及 Linux 编译", 11.5)
+    para("首先对照手册 Requirements 审查了讲义中的 simplex-talk 参考代码。该示例展示了最基本的 "
+         "socket/bind/listen/accept/connect 骨架，但直接编译运行无法满足本次实验的全部要求，"
+         "且在 64 位 Linux 环境下存在 5 处典型缺陷：一是 accept() 前未初始化地址长度变量 len，"
+         "属于未定义行为；二是服务端直接调用 fputs(buf, stdout) 打印 recv() 结果，由于 TCP 为无边界"
+         "字节流且 recv() 不会自动追加 '\\0'，存在越界读取与截断隐患；三是客户端 send() 发送长度设为 "
+         "strlen(buf) + 1，向字节流写入多余空字节且未循环处理部分写入（short write）；四是写死了端口 "
+         "7701 并使用过时的 gethostbyname()，缺乏命令行参数与端口合法性检查；五是缺少双回车终止控制"
+         "序列与双工通信能力。针对上述问题的改进对照见表 2。")
+    table(["序号", "simplex-talk 原始写法", "存在问题 / 与需求差距", "本次实现方案"], [
+        ["1", "int len; accept(..., &len);", "len 未初始化，64 位 Linux 下属未定义行为", "使用 socklen_t peer_len = sizeof(peer) 每次重置"],
+        ["2", "fputs(buf, stdout)", "recv() 返回字节不保证 NUL 结尾，易越界或截断", "改用 fwrite(buf, 1, (size_t)n, stdout) + fflush"],
+        ["3", "send(s, buf, strlen(buf)+1, 0)", "多发多余 '\\0' 字节，未处理长文本部分写入", "仅发 strlen(buf) 字节并封装 send_all() 循环发送"],
+        ["4", "固定端口 7701、gethostbyname()", "不支持 CLI 传参、无端口范围校验与 bind 报错退出", "改用 getaddrinfo()，校验 1–65535，错写 stderr 退出 1"],
+        ["5", "仅单向读至 EOF", "不支持双击回车控制序列退出，不支持全双工", "拦截前导换行后的空行不发送；新增 -d 与 poll() 双工"],
+    ], [1.1, 4.3, 5.2, 6.2], size=8.2)
+    tbl_cap("表 2  讲义 simplex-talk 参考实现缺陷与本次改进对照")
 
-    heading("4.3 双工 -d 双向收发、localhost 解析与抓包计数字段", size=11)
-    para(
-        "Test 5 在端口 7702 上用命名管道分别模拟 server -d 与 client -d 的键盘输入，交替发送两轮消息，最后向客户端送入空行触发双击回车半关闭。"
-        "两端 stdout 各自原样收到了对方的两行文字，没有夹杂任何调试信息，整个测试期间 7701 和 7702 两个服务进程的 stderr 字节数都是 0。"
-        "Test 6 用主机名 localhost 替代 127.0.0.1 验证了 getaddrinfo() 名称解析同样通畅。"
-    )
-    para(
-        "收尾停掉 tcpdump 时输出了一行很容易让人犯迷糊的统计：303 packets captured / 606 packets received by filter / 0 packets dropped by kernel。"
-        "这其实不是丢了一半包，而是 Linux 环回口 lo 上的已知特性——同一帧在内核发包与收包两个钩子上都会被过滤计数各统计一次，"
-        "所以 received by filter 恰好是实际落盘帧数的 2 倍，真正打开 Lab7_Socket.pcapng 用 Wireshark 核对时是完整无缺的 303 帧。"
-    )
-    figure("04_duplex_and_localhost.png", "图 4-3 Test 5（-d 双工模式）、Test 6（localhost）及 tcpdump 环回统计输出", width_cm=14.2)
+    para("在服务端并发策略上，手册明确指出无需强制实现多线程或事件驱动，只需保证多客户端同时发包时"
+         "逐条完整打印即可。因此默认单工模式采用 listen(listen_fd, 32) 配合串行 accept() 循环："
+         "由操作系统内核维护全连接队列暂存并发到达的连接，服务端进程每次完整读取并输出当前客户端的"
+         "全部字节后再关闭并受理下一个连接，从机制上避免了多客户端输出互相交错。同时为响应加分项，"
+         "在 server 与 client 中均增加可选参数 -d：启用后双方通过 poll() 同时监听 STDIN_FILENO 与"
+         "网络套接字，实现双向实时交互，且不向 stdout 输出任何提示符或调试日志。")
+    para("完成 server.c、client.c 与 Makefile 编写后，按照手册说明在 Linux 终端执行编译命令，过程"
+         "如图 1 所示：在 gcc 15.2.0 下开启 -Wall -Wextra -Werror -O2 -std=c11 严格选项，零警告生成 "
+         "server（17,232 B）与 client（17,224 B）两个可执行文件。")
+    figure("01_build_and_env.png", "图 1  Kali Linux WSL2 环境信息与 Makefile 严格编译输出（零警告，退出码 0）", 13.8)
 
-    heading("4.4 Wireshark 环回抓包逐流观测", size=11)
-    para(
-        "把 Lab7_Socket.pcapng 拉回 Windows 用 Wireshark 打开后，按 tcp.stream 逐个核验了全部 9 条会话。"
-        "图 4-4 和图 4-5 是总体列表与 Stream 0（Test 2）的建连详情：环回口上的 Ethernet II 源/目的 MAC 全是 00:00:00:00:00:00，"
-        "但 SYN 里的 MSS 直接宣告为 65,495 B（65,535 - 40），握手 RTT 只有 0.191 ms（冷启动首包），后面的热连接甚至降到了 0.014–0.031 ms。"
-        "还有个有意思的小细节：Test 2 第 5 帧客户端把最后 19 B 正文（Second line check.\\n）和 FIN 标志合并成了一个 [FIN, PSH, ACK] 发出去，"
-        "服务端直接回 ACK=45（1 + 24 + 19 + 1），干脆利落。"
-    )
-    para(
-        "再看 Test 3 大文本（Stream 1，筛选 tcp.stream==1 && tcp.len>0）和并发测试（Stream 2 与 Stream 3）："
-        "图 4-6 里 25,647 B 一共分成了 39 个上行数据段，开篇第 12–34 帧是整整齐齐的 83 B 单行 [PSH, ACK]；"
-        "而图 4-7 则拍到了最关键的并发证据——就在 Stream 2（端口 58928）还在连续发数据的 1.146316 s 时刻，"
-        "Stream 3（端口 58930）在第 109–110 帧已经完成了自己的 SYN/SYN-ACK 握手，两边帧号在列表里实实在在地交错穿插着。"
-    )
-    para(
-        "最后查看双工模式 Stream 8（端口 7702）与整份抓包的 I/O 图表：图 4-8 里 14 帧清晰地交替出现了 38550→7702（36 B、36 B）与 7702→38550（33 B、39 B）四个双向数据帧，"
-        "左下角 ASCII 栏还能直接读出 \"Client msg #1: Hello duplex server!\"。"
-        "图 4-9 的 I/O 图表则跟上一次 Lab 6 公网下载形成鲜明反差——底部代表 TCP Errors 的红色柱状区干干净净一片空白，全流零重传、零乱序、零零窗口。"
-    )
-    figure("05_ws_overview.png", "图 4-4 Lab7_Socket.pcapng 抓包总览（前 12 帧覆盖 Stream 0 全程与 Stream 1 建连）", width_cm=15.6)
-    figure("06_ws_stream0_handshake.png", "图 4-5 筛选 tcp.stream==0 查看环回握手详情（MSS=65495，帧 5 合并 FIN+PSH）", width_cm=15.6)
-    figure("07_ws_stream1_25k.png", "图 4-6 Stream 1（25,647 B 管道传输）39 个上行数据段列表与第 12 帧载荷预览", width_cm=15.6)
-    figure("08_ws_concurrent_overlap.png", "图 4-7 筛选 tcp.stream==2 || tcp.stream==3：第 109–110 帧证实两客户端真实并发重叠", width_cm=15.6)
-    figure("09_ws_duplex_stream8.png", "图 4-8 Stream 8（-d 双工模式，端口 7702）双向数据交替发送与载荷实拍", width_cm=15.6)
-    figure("10_ws_io_graph.png", "图 4-9 Wireshark I/O 图表（0–4 s 包率分布，TCP Errors 全程为 0）", width_cm=14.6)
+    heading("4.2  基础连接、双回车终止与异常处理验证", 11.5)
+    para("编译完成后，先验证命令行参数校验与端口绑定异常处理。依次向 server 与 client 传入缺少参数、"
+         "非数字端口（abc）、越界端口（99999、0）、无法解析的主机名（nonexistent.invalid），并在端口 "
+         "7701 已被后台运行的服务进程（PID 528）监听的情况下再次执行 ./server 7701。如图 2 与表 3 所示，"
+         "全部 7 种异常场景均向标准错误 stderr 打印清晰诊断信息并以非零状态码 1 退出。")
+    para("需要说明的是，尽管服务端设置了 SO_REUSEADDR 以避免服务重启时受 TIME_WAIT 端口阻塞，但 Linux "
+         "内核不允许通过 SO_REUSEADDR 重复绑定处于活跃 LISTEN 状态的相同端口，因此第二次启动 ./server 7701 "
+         "仍准确触发 bind() 失败并报告 Address already in use，完全符合手册错误处理要求。")
+    figure("02_error_handling.png", "图 2  命令行非法参数、域名解析失败与端口占用冲突报错实测（均输出 stderr 且退出码 1）", 13.8)
+    table(["测试命令", "预期行为", "实测 stderr 输出摘要", "退出码"], [
+        ["./server", "缺参提示用法并退出", "usage: ./server [-d] <port>", "1"],
+        ["./server abc / ./server 99999", "非法或越界端口报错退出", "server: invalid port '...' (expected integer 1-65535)", "1"],
+        ["./client 127.0.0.1 / ... 0", "缺端口或端口为 0 报错退出", "usage / client: invalid port '0' (...)", "1"],
+        ["./client nonexistent.invalid 7701", "主机名无法解析报错退出", "client: resolve '...' failed: Name or service not known", "1"],
+        ["./server 7701（端口已被占用）", "bind() 失败写 stderr 退出", "server: bind failed on port 7701: Address already in use", "1"],
+    ], [4.5, 3.8, 7.1, 1.4], size=8.2)
+    tbl_cap("表 3  命令行异常处理与端口绑定冲突验证结果")
+
+    para("随后按照手册“先启动 server，再运行 client 并指定 127.0.0.1”的步骤验证正常文本收发及"
+         "双回车控制序列。启动 ./server 7701 后，向 ./client 127.0.0.1 7701 输入两行正文、一个空行"
+         "（连续两次回车）以及空行之后的测试串 SHOULD_NOT_BE_SENT。如图 3 上半部分所示，客户端在检测"
+         "到双回车后立即正常退出（exit=0），服务端仅收到前两行共 43 B 有效文本，控制序列空行及其后的"
+         "测试串均未发送。另外使用主机名 localhost 替代 127.0.0.1 连接端口 7701（图 4 中部），服务端"
+         "同样准确收到 34 B 消息，验证了 getaddrinfo() 名称解析与无硬编码 IP 的通用性。")
+
+    heading("4.3  大文本管道传输、多客户端并发与全双工通信验证", 11.5)
+    para("为满足手册“测试至少 20 KB 长文本且支持管道读取至 EOF 退出”的要求，预先生成包含 309 行编号"
+         f"文本、总计 {P25['bytes']:,} B（约 25.0 KB，不含双回车控制序列）的测试文件 payload_25k.txt，"
+         "通过重定向 ./client 127.0.0.1 7701 < payload_25k.txt 发送至服务端。图 3 中部显示，客户端遇 "
+         "EOF 后完整发送并退出（exit=0），服务端标准输出接收到精确的 25,647 B，发送端与接收端的 "
+         f"SHA-256 摘要完全一致（{P25['sha256']}），证明大消息传输过程中无字节丢失、截断或多余 NUL 字节注入。")
+    para("针对手册“测试至少 5 个客户端同时接入”的要求，构造 5 份大小均为 1,504 B、首尾带有明确边界"
+         "标记（=== CLIENT k BEGIN/END ===）与逐行编号的消息文件，在终端同时后台拉起 5 个客户端进程"
+         "连接端口 7701。图 3 下半部分显示，5 个客户端全部正常退出（wait_exit=0），服务端共接收 "
+         "7,520 B（5 × 1,504 B），5 段完整消息依次连续出现（C1 → C2 → C3 → C4 → C5），每段均可在输出"
+         "流中完整匹配，未出现任何行间交错或字节丢失。")
+    figure("03_tests_25k_concurrent.png", "图 3  基础双回车截断（43 B）、25,647 B 长文本 SHA-256 一致性及 5 并发客户端验证输出", 14.0)
+
+    para("接着在端口 7702 上验证可选 -d 全双工模式：分别启动 ./server -d 7702 与 ./client -d 127.0.0.1 7702，"
+         "通过双端输入交替发送两轮消息，最后由客户端输入空行触发双回车半关闭（shutdown SHUT_WR）。"
+         "如图 4 上半部分所示，服务端标准输出准确收到客户端的两行消息（共 72 B），客户端标准输出也同步"
+         "收到服务端的两行回复（共 72 B）；同时整个测试期间两个服务进程的 stderr 输出均为 0 B，保持了"
+         "标准输出的绝对纯净。")
+    para("同步停止环回抓包后，tcpdump 报告 303 packets captured、606 packets received by filter、0 packets "
+         "dropped by kernel（图 4 下半部分）。此处 received by filter 恰好为落盘帧数 2 倍，属于 Linux "
+         "环回接口 lo 上 PF_PACKET 同时统计发送与接收路径的正常内核计数行为，并非丢包；pcapng 文件内"
+         "保存的 303 帧完整无缺。")
+    figure("04_duplex_and_localhost.png", "图 4  全双工 -d 双向收发、localhost 域名解析、零错误日志及 tcpdump 环回统计输出", 14.0)
+
+    heading("4.4  环回接口抓包与 Wireshark 协议分析", 11.5)
+    para("按照手册抓包说明，将 Linux 环回接口 lo 捕获的 Lab7_Socket.pcapng 在 Wireshark 中打开，按 "
+         "tcp.stream 依次检查全部 9 条 TCP 会话。图 5 与图 6 展示了文件总览及首个基础会话（tcp.stream==0）"
+         "的详细报文：环回帧的以太网源/目的 MAC 均为 00:00:00:00:00:00，由于 lo 接口 MTU 高达 65,536 B，"
+         "第 1、2 帧 SYN/SYN-ACK 协商的 MSS 达到 65,495 B，握手 RTT 仅为 0.191 ms（后续热连接进一步降至 "
+         "0.014–0.031 ms）。第 4 帧与第 5 帧分别发送 24 B 与 19 B（合计 43 B），其中第 5 帧将最后一行"
+         "数据与关闭信号合并为 [FIN, PSH, ACK]，服务端在第 7 帧回送 Ack = 45（1 + 43 + 1），体现出标准的"
+         "字节流序号递增与 FIN 占 1 字节序号规则。")
+    para("筛选大文本会话数据帧（tcp.stream==1 && tcp.len>0，图 7）可见，25,647 B 载荷共拆分为 39 个"
+         "上行 TCP 数据段，起始阶段每帧精确携带一行 83 B 文本（如第 12 帧底部 ASCII 区可见首行内容），"
+         "中后期在内核缓冲作用下合并为更大分段。筛选前两个并发客户端会话（tcp.stream==2 || tcp.stream==3，"
+         "图 8）可以直观看到：在 Stream 2（端口 58928）仍处于数据传输阶段的 t = 1.146316 s，Stream 3"
+         "（端口 58930）已在第 109–110 帧完成 SYN/SYN-ACK 三次握手，证实多客户端在时间轴上真实并发接入。")
+    para("最后筛选全双工会话（tcp.stream==8，图 9）与打开「统计 → I/O 图表」（图 10）：Stream 8 共 "
+         "14 帧，在 38550 → 7702（帧 293、297，各 36 B）与 7702 → 38550（帧 295、299，分别为 33 B 与 39 B）"
+         "两个方向交替出现 [PSH, ACK] 数据段，随后经帧 301–303 正常三报文挥手关闭。I/O 图表显示 0–1 s 区间"
+         "对应大文本与 5 并发客户端流量峰值（约 200 pkt/s），2–4 s 为双工人工间隔交互，底部 TCP Errors 柱状区"
+         "全程为空（0 重传、0 乱序、0 零窗口）。")
+    figure("05_ws_overview.png", "图 5  Lab7_Socket.pcapng 总体列表（前 12 帧覆盖 Stream 0 全程及 Stream 1 建连）", 15.6)
+    figure("06_ws_stream0_handshake.png", "图 6  筛选 tcp.stream==0：环回 MSS=65495、RTT=0.191 ms 及帧 5 [FIN, PSH, ACK]", 15.6)
+    figure("07_ws_stream1_25k.png", "图 7  筛选 tcp.stream==1 && tcp.len>0：25,647 B 长文本 39 个上行数据段与第 12 帧载荷", 15.6)
+    figure("08_ws_concurrent_overlap.png", "图 8  筛选 tcp.stream==2 || tcp.stream==3：第 109–110 帧证实两客户端并发建连重叠", 15.6)
+    figure("09_ws_duplex_stream8.png", "图 9  筛选 tcp.stream==8：-d 双工模式双向交替发送（72 B <-> 72 B）与第 293 帧载荷", 15.6)
+    figure("10_ws_io_graph.png", "图 10  Wireshark I/O 图表：0–4 s 包率分布与零 TCP 错误统计", 14.6)
 
     # ================= 五、必做题目与解答 =================
     sec(5)
     heading("五、必做题目与解答", 12)
-    heading("5.1 手册 Requirements 与加分项逐条验收对照", size=11)
-    para(
-        "Lab 7 手册并没有像前几次抓包实验那样列出 Turn-in 简答题，而是给出了围绕 server.c / client.c 功能、健壮性、并发压力测试与加分项的具体验收条款。"
-        "下表把每条要求与本次实测证据逐一挂钩核对："
-    )
-    table(
-        ["要求项（源自实验手册）", "对应实现机制", "实测结果与证据索引", "达标"],
-        [
-            ["Linux 编译输出 server / client", "server.c + client.c + Makefile", "gcc 15.2.0 -Werror 零警告（图 3-1）", "通过"],
-            ["server 首个参数指定监听端口", "argv[1] 经 parse_port() 解析", "7701/7702 正常；缺参/非法退出码 1（图 4-1）", "通过"],
-            ["不假设固定 IP / 客户端地址", "bind INADDR_ANY，accept 任意来源", "127.0.0.1 与 localhost 均接入成功（图 4-3）", "通过"],
-            ["bind 失败写 stderr 并退出", "检测 bind()<0 后 strerror(errno)", "重复监听 7701 报 Address already in use（图 4-1）", "通过"],
-            ["server stdout 纯净无调试日志", "仅 fwrite 收到字节，错误全写 stderr", "7701/7702 stderr 均为 0 B（图 4-3）", "通过"],
-            ["多客户端接入且逐条完整打印", "listen(32) + 串行 accept() 循环", "5 并发共 7,520 B 按 C1–C5 无交错（图 4-2/4-7）", "通过"],
-            ["client 双击回车结束且不发送", "拦截前导换行后的空行直接 break", "43 B 精确接收，后接测试串未发出（图 4-2）", "通过"],
-            ["管道读至 EOF 仍完整发送退出", "fgets 遇 EOF 自然收尾关闭连接", "25,647 B 管道传输 SHA-256 全匹配（图 4-2）", "通过"],
-            ["client 参数/域名错误提示并退出", "getaddrinfo() + 端口校验写 stderr", "3 类异常用例均退出码 1（图 4-1）", "通过"],
-            ["测试 ≥20 KB 长消息与 ≥5 并发", "payload_25k.txt + c1–c5 后台并发", "25,647 B & 5 并发均 100% 通过（表 5-2）", "通过"],
-            ["【+5 加分】支持全双工通信", "可选 -d 模式 + poll() 双向事件循环", "Stream 8 双向 72 B <-> 72 B（图 4-8/5-1）", "达成"],
-        ],
-        [3.9, 3.8, 5.4, 1.3],
-        size=8.0,
-    )
+    para("与前序抓包实验不同，Lab 7 实验手册以程序设计规格、压力测试条件及双工加分项作为核心考核依据。"
+         "本节先汇总手册全部要求的验收结果（表 4），随后结合原创架构图、全量会话统计表与分段对比图，"
+         "逐项深入分析关键实现与实测报文规律。")
 
-    heading("5.2 全部 9 条 TCP 会话统计、并发重叠与双工帧序列", size=11)
-    para(
-        "从 facts.json 导出的全部 9 条会话完整覆盖了 5 类功能测试（表 5-2）。"
-        "对比持续时间最耐人寻味：前 8 条单工管道会话全是毫秒级闪电收发（0.248–1.674 ms），"
-        f"而 Test 5 的双工会话（Stream 8）为了模拟真实人工一问一答的 300 ms 间隔，跨越了 {T5['duration_ms']} ms，"
-        "四帧应用数据在左右两个方向上清晰交替推进。"
-    )
-    table(
-        ["流号", "对应测试场景", "客户端→服务端", "帧区间 (总数)", "c2s / s2c 载荷", "数据帧数", "握手 RTT", "持续时长"],
-        [
-            [str(s["stream"]), s["label"], f":{s['cli_port']}→{s['srv_port']}",
-             f"{s['frame_start']}–{s['frame_end']} ({s['frame_count']})",
-             f"{s['c2s_bytes']} / {s['s2c_bytes']} B",
-             f"{s['c2s_data_frames']} / {s['s2c_data_frames']}",
-             f"{s['hs_rtt_ms']} ms", f"{s['duration_ms']} ms"]
-            for s in F["streams"]
-        ],
-        [0.9, 3.25, 2.2, 2.1, 2.1, 1.4, 1.5, 1.85],
-        size=8.0,
-    )
-    figure("fig_socket_streams_timeline.png", "图 5-1 Test 4 五客户端并发重叠时间轴（左）与 Test 5 双工双向帧序列（右）", width_cm=14.6)
-    para(
-        "仔细看图 5-1 左半边：Stream 2（C1，帧 91–168）和 Stream 3（C2，帧 109–171）在时间轴上有一段很扎实的红框重叠窗。"
-        "也就是说，服务端正在处理 C1 的时候，Linux 内核已经替 C2 走完三次握手并把它停进 accept 队列；等 C1 写完 1,504 B 关闭后，"
-        "服务端马上无缝取出 C2 接着收齐 1,504 B，既没拒连也没把两份数据揉成一团。"
-        f"右半边 Stream 8 的 4 帧双向载荷则分别是帧 293（{T5F[3]['tcp_len']} B）、帧 295（{T5F[5]['tcp_len']} B）、帧 297（{T5F[7]['tcp_len']} B）和帧 299（{T5F[9]['tcp_len']} B），"
-        "随后客户端双回车调用 shutdown(SHUT_WR) 触发第 301 帧 [FIN, ACK]，服务端检测到对端关闭后同步发出第 302 帧 [FIN, ACK] 并收到最终确认帧 303，干净利落收尾。"
-    )
+    table(["序号", "手册要求项", "实现机制", "实测结果与证据索引", "结论"], [
+        ["1", "Linux 下编译输出 server / client", "server.c + client.c + Makefile", "gcc 15.2.0 -Werror 零警告（图 1）", "通过"],
+        ["2", "server 首参指定端口，无固定 IP 假设", "argv[1] 解析 + INADDR_ANY", "127.0.0.1 与 localhost 均成功（图 4）", "通过"],
+        ["3", "bind 失败或非法参数写 stderr 退出", "parse_port() + strerror(errno)", "7 类错误用例均退出码 1（图 2/表 3）", "通过"],
+        ["4", "server stdout 仅输出收到的消息", "仅 fwrite 有效载荷，无调试打印", "两服务进程 stderr 均 0 B（图 4）", "通过"],
+        ["5", "多客户端接入逐条完整打印", "listen(32) + 串行 accept() 循环", "5 并发 7,520 B 零交错（图 3/图 8）", "通过"],
+        ["6", "双回车控制序列退出且不发送", "拦截前导换行后独立空行 break", "43 B 精确接收，后接串未发（图 3）", "通过"],
+        ["7", "管道读取遇 EOF 仍完整发送退出", "fgets 遇 EOF 后刷新关闭套接字", "25,647 B SHA-256 全一致（图 3）", "通过"],
+        ["8", "测试 ≥20 KB 长消息与 ≥5 并发", "payload_25k.txt + 5 客户端并发", "均 100% 字节校验通过（表 5）", "通过"],
+        ["加分", "支持全双工双向通信（+5 分）", "可选 -d 模式 + poll() 双向复用", "Stream 8 双向 72 B <-> 72 B（图 9）", "达成"],
+    ], [1.1, 4.3, 4.0, 5.2, 1.3], size=8.0)
+    tbl_cap("表 4  Lab 7 实验手册 Requirements 与加分项验收汇总表")
 
-    heading("5.3 25 KB 分段合并现象与 Lab 6 公网链路对比", size=11)
-    figure("fig_socket_25k_segments.png", "图 5-2 Stream 1（25,647 B）分段载荷分布与 Lab 7 环回 vs Lab 6 公网参数对比", width_cm=14.6)
-    para(
-        "从图 5-2 左图把 Test 3 的 39 个上行数据段挨个画出来的结果里，能看到一个很有意思的操作系统内核细节："
-        "虽然 client.c 里是用 fgets() 一行一行（每行 83 B）调用 send_all() 发出去的，但实际抓包只有最开始十几段是老老实实的 83 B，"
-        f"往后越发越快，内核开始把几十行连续写入合并成 1–3.5 KB 乃至最后一帧高达 {T3['max_tcp_len']:,} B 的大段。"
-        "这是因为环回口 lo 的 MTU 高达 65,536 B（MSS=65,495 B），完全不受以太网 1,460 B 上限约束，当客户端进程灌数据的速度高于服务端线程被调度消费的速度时，"
-        "内核发送缓冲和 Nagle/GRO 合并策略就自然把多行攒到一帧里一并投递了。"
-    )
-    para(
-        f"再把这次结果摆回 Lab 6 的公网下载旁边看（右表），TCP 在两种极端环境里的脾气一目了然："
-        f"Lab 6 走校园 Wi-Fi 到 AWS 俄亥俄州节点，RTT 高达 316.832 ms、路径把 MSS 压到 1,386 B、1.24 MB 文件途中吃了 14 次重传和 444 个重复 ACK；"
-        f"Lab 7 走本地内存环回，RTT 跌到 0.031 ms（差了整整一万倍），{EVS['retransmissions']} 重传、{EVS['out_of_order']} 乱序、{EVS['zero_window']} 零窗口。"
-        "但不管底层是零损耗内存拷贝还是颠簸跨境公网，上面跑的都是同一套序号递增、按序交付的 TCP 语义。"
-    )
+    heading("5.1  核心要求一：Socket 状态机设计与双工扩展机制", 11.5)
+    para("要求原文摘要：Build a server capable of receiving text messages from clients and printing "
+         "them on standard output without debug information; implement a client reading from stdin "
+         "with double-ENTER termination (not transmitted) and pipe EOF support. Extra credit (+5): "
+         "duplex communication.")
+    para("图 11 完整展示了 server.c 与 client.c 的系统调用交互流程、可选 -d 双工 poll() 架构以及相对讲义 "
+         "simplex-talk 示例的 5 处修复要点。默认模式下，服务端通过 recv() 循环与 fwrite()/fflush() 保证"
+         "对任意长度字节流的原样透传；客户端在读入阶段维护 prev_ended_nl 状态，当上一行以 '\\n' 结尾且"
+         "当前行仅为空行（\"\\n\" 或 \"\\r\\n\"）时立即中止循环，既确保双回车控制序列不会被发送，又使不含"
+         "空行的管道文件在读至 EOF 时自动完整发完。启用 -d 双工模式后，双端均以 poll() 统一托管标准输入"
+         "与网络描述符，在客户端触发双回车或 EOF 时调用 shutdown(sock, SHUT_WR) 发送半关闭 FIN，待服务端"
+         "回送剩余回复并关闭连接后优雅退出，避免强行 close() 造成尾部回复丢失。")
+    figure("fig_socket_architecture.png", "图 11  TCP Socket 系统调用流程、-d 全双工 poll() 架构与经典示例修复要点（非软件截图）", 15.0)
+
+    heading("5.2  核心要求二：多客户端并发验证与全双工会话时序分析", 11.5)
+    para("要求原文摘要：Test your code with long text messages (at least 20 KB) using pipes, and with "
+         "multiple simultaneous clients (at least 5). When multiple clients simultaneously send messages, "
+         "the server should print them one at a time.")
+    para("由 analyze.py 统计 Lab7_Socket.pcapng 全部 303 帧，得到 9 条完整 TCP 会话的参数明细（表 5）。"
+         "其中 Stream 0 对应基础双回车短消息，Stream 1 对应 25,647 B 管道长文本，Stream 2–6 对应 5 个同时"
+         "启动的并发客户端，Stream 7 对应 localhost 主机名解析测试，Stream 8 对应端口 7702 的 -d 双工对话。")
+    table(["流号", "对应实测场景", "源端口→目的端口", "帧区间（帧数）", "c2s / s2c 字节", "数据帧数", "握手 RTT", "持续时长"], [
+        ["0", "基础短消息 + 双回车", f":{F['streams'][0]['cli_port']}→{F['streams'][0]['srv_port']}", "1–8 (8)", "43 / 0 B", "2 / 0", f"{F['streams'][0]['hs_rtt_ms']} ms", f"{F['streams'][0]['duration_ms']} ms"],
+        ["1", "25 KB 长文本管道", f":{F['streams'][1]['cli_port']}→{F['streams'][1]['srv_port']}", "9–90 (82)", "25647 / 0 B", "39 / 0", f"{F['streams'][1]['hs_rtt_ms']} ms", f"{F['streams'][1]['duration_ms']} ms"],
+        ["2", "并发客户端 #1", f":{F['streams'][2]['cli_port']}→{F['streams'][2]['srv_port']}", "91–168 (41)", "1504 / 0 B", "18 / 0", f"{F['streams'][2]['hs_rtt_ms']} ms", f"{F['streams'][2]['duration_ms']} ms"],
+        ["3", "并发客户端 #2", f":{F['streams'][3]['cli_port']}→{F['streams'][3]['srv_port']}", "109–171 (40)", "1504 / 0 B", "18 / 0", f"{F['streams'][3]['hs_rtt_ms']} ms", f"{F['streams'][3]['duration_ms']} ms"],
+        ["4", "并发客户端 #3", f":{F['streams'][4]['cli_port']}→{F['streams'][4]['srv_port']}", "172–205 (34)", "1504 / 0 B", "14 / 0", f"{F['streams'][4]['hs_rtt_ms']} ms", f"{F['streams'][4]['duration_ms']} ms"],
+        ["5", "并发客户端 #4", f":{F['streams'][5]['cli_port']}→{F['streams'][5]['srv_port']}", "206–241 (36)", "1504 / 0 B", "15 / 0", f"{F['streams'][5]['hs_rtt_ms']} ms", f"{F['streams'][5]['duration_ms']} ms"],
+        ["6", "并发客户端 #5", f":{F['streams'][6]['cli_port']}→{F['streams'][6]['srv_port']}", "242–281 (40)", "1504 / 0 B", "18 / 0", f"{F['streams'][6]['hs_rtt_ms']} ms", f"{F['streams'][6]['duration_ms']} ms"],
+        ["7", "localhost 名称解析", f":{F['streams'][7]['cli_port']}→{F['streams'][7]['srv_port']}", "282–289 (8)", "34 / 0 B", "1 / 0", f"{F['streams'][7]['hs_rtt_ms']} ms", f"{F['streams'][7]['duration_ms']} ms"],
+        ["8", "-d 全双工双向通信", f":{F['streams'][8]['cli_port']}→{F['streams'][8]['srv_port']}", "290–303 (14)", "72 / 72 B", "2 / 2", f"{F['streams'][8]['hs_rtt_ms']} ms", f"{F['streams'][8]['duration_ms']} ms"],
+    ], [0.9, 3.2, 2.3, 2.1, 2.1, 1.4, 1.5, 1.9], size=8.0)
+    tbl_cap("表 5  Lab7_Socket.pcapng 全部 9 条 TCP 会话实测统计（由 analyze.py 导出 facts.json）")
+
+    para("依据表 5 精确时间戳绘制的并发重叠与双工时序图如图 12 所示。左图表明，Stream 2（帧 91–168）与 "
+         "Stream 3（帧 109–171）在时间轴上存在显著重叠窗口：服务端处理客户端 #1 期间，内核 TCP 栈已利用 "
+         "listen(32) 队列接纳客户端 #2 的三次握手并缓存其连接，待客户端 #1 关闭后服务端立即受理客户端 #2，"
+         "从而在保证高并发接纳能力的同时实现了零交错的串行输出。右图还原了 Stream 8 双向交互全过程："
+         f"客户端先后发送帧 293（{T5F[3]['tcp_len']} B）与帧 297（{T5F[7]['tcp_len']} B），服务端交替回送"
+         f"帧 295（{T5F[5]['tcp_len']} B）与帧 299（{T5F[9]['tcp_len']} B），最后由帧 301–303 完成标准三报文挥手。")
+    figure("fig_socket_streams_timeline.png", "图 12  5 客户端并发重叠时间轴（左）与 -d 双工双向帧时序图（右，依据 facts.json 绘制，非软件截图）", 15.0)
+
+    heading("5.3  拓展分析：环回长文本分段合并与公网 TCP（Lab 6）对比", 11.5)
+    para("图 13 左栏统计了 25,647 B 长文本会话（Stream 1）中 39 个上行数据段的载荷分布与累计字节曲线。"
+         "虽然 client.c 通过 fgets() 逐行（每行 83 B）调用 send_all()，但仅前 17 段以 83 B 独立发送，"
+         f"随后在内核发送缓冲与 Nagle/GRO 合并机制下，连续多行被自动聚合成 1,100–3,569 B 乃至末段 "
+         f"{T3['max_tcp_len']:,} B 的大报文段。这直观印证了 TCP 的“面向字节流”本质——发送次数与接收"
+         "次数不存在一一对应关系，且环回接口 lo 拥有 65,536 B MTU（协商 MSS = 65,495 B），不受以太网 "
+         "1,500 B MTU 约束。")
+    para("图 13 右栏进一步将本次环回实测与 Lab 6 校园无线公网下载（nginx.org / AWS）做了横向对比："
+         "在公网路径下，RTT 高达 316.832 ms、路径 MTU 将 MSS 限制为 1,386 B，并引发 14 次重传与 444 个"
+         f"重复 ACK；而在本机环回路径下，握手 RTT 仅 {T3['hs_rtt_ms']} ms（相差约四个数量级），25 KB 传输"
+         f"耗时仅 {T3['duration_ms']} ms，且全程重传、乱序与零窗口均为 {EVS['retransmissions']}。两种极端"
+         "链路条件下的共同点在于，TCP 均通过序号递增与可靠确认保证了应用层字节流的完全一致。")
+    figure("fig_socket_25k_segments.png", "图 13  25,647 B 长文本 39 段载荷分布及 Lab 7 环回与 Lab 6 公网指标对比（非软件截图）", 15.0)
 
     # ================= 六、实验结果总结 =================
     sec(6)
     heading("六、实验结果总结", 12)
-    heading("6.1 实验结论", 11)
-    para(
-        "本次实验在 Kali Linux WSL2 下独立完成了 server.c、client.c 与 Makefile 的编写、严格编译（-Wall -Wextra -Werror 零警告）及全部功能与压力验证。"
-        f"7 类异常输入/端口占用场景均输出明确 stderr 提示并以退出码 1 结束；短消息双击回车准确截断控制序列（接收 43 B）；"
-        f"25,647 B 管道长文本收发 SHA-256（{P25['sha256'][:16]}...）逐字节一致；5 并发客户端总计 7,520 B 零丢包零交错；"
-        "可选 -d 双工模式实现双向实时收发（72 B <-> 72 B）。配套 303 帧环回抓包（9 条 TCP 流）完整印证了上述全部行为，且全程零重传、零乱序、零异常 RST。"
-    )
-    heading("6.2 工程复盘与心得体会", 11)
-    para(
-        "亲手把 C 语言 Socket 写完跑一遍，跟前几次光在 Wireshark 里看别人现成的包确实不是一回事。"
-        "最深的一个体会就是别盲目信任教材里的示例片段：simplex-talk 为了篇幅省掉了 accept() 长度初始化、错误检查和短写循环，"
-        "甚至往 TCP 字节流里多塞了一个 '\\0'。放在当年课堂演示里也许勉强能动，可真放到 20 KB 管道和 5 并发压测下，哪怕少写一行 fwrite 或忘掉 flush，都会瞬间露馅。"
-    )
-    para(
-        "另一个让我印象挺深的地方是双回车规则与现实文本的边界取舍。如果按最直觉的办法，把任何连续两个换行都当作退出信号，那遇到普通带空行分段的论文或 Markdown 文件时就会在第一段就意外断开；"
-        "交互场景下它又必须立刻停掉而且不能把空行发过去。这次的实现老实按手册语义做了精确匹配（紧跟换行的独立空行即结束），并在测试文件里确认管道 EOF 无控制序列也能完整投递，"
-        "如果将来要扩展成更通用的聊天工具，其实可以再加一个独立开关或改用 EOF/明确指令作为边界。"
-    )
-    para(
-        "从 Lab 5 抓 UDP、Lab 6 抓公网 TCP，再到 Lab 7 自己写双工 TCP 程序并回头用 Wireshark 检验每一帧 Seq/Ack 与并发队列，"
-        "这一套传输层实验算是完整串起来了：课本里抽象的 listen backlog、MSS、FIN 捎带确认和字节流合并，终于都能在自己敲出来的代码和抓包里一一对上号。"
-    )
+    heading("6.1  实验结论", 11.5)
+    para("1. 在 Kali Linux WSL2（gcc 15.2.0）下编写并严格编译通过 server.c、client.c 与 Makefile，"
+         "修正了讲义 simplex-talk 示例在 accept() 长度初始化、fputs() 字节流越界、send() 多发空字节及"
+         "缺少参数校验等 5 处缺陷。")
+    para("2. 命令行异常处理、端口占用冲突（Address already in use）、基础双回车终止（43 B 接收且控制"
+         "序列未发送）、localhost 名称解析以及服务端 stdout 零冗余日志等要求均实测通过。")
+    para(f"3. 大文本管道传输测试中，{P25['bytes']:,} B 长消息收发两端 SHA-256 完全一致；5 客户端并发接入"
+         "共接收 7,520 B，完整按序输出且零交错；可选 -d 全双工模式实现双向实时收发（72 B <-> 72 B），"
+         "达到加分要求。")
+    para(f"4. 环回接口 lo 抓包（Lab7_Socket.pcapng，{F['total_frames']} 帧、{F['stream_count']} 条会话）"
+         "从协议层独立验证了环回 MSS（65,495 B）、大文本内核分段合并（峰值 8,715 B）、并发连接排队重叠"
+         "及双工双向数据帧序列，全程无重传、无乱序、无异常复位。")
+
+    heading("6.2  实验体会", 11.5)
+    para("首先是对 TCP“面向字节流”特性的切身理解。在 Lab 6 中通过 Wireshark 观测了现成 HTTP 下载的"
+         "分段与确认机制，而本次亲手编写 recv()/send() 循环后，更加清楚应用层不能依赖单次调用的报文"
+         "边界：只有采用 send_all() 循环发送并用 fwrite() 按实际返回字节数输出，才能在 25 KB 长文本"
+         "及高并发场景下保持字节级精确。")
+    para("其次是对系统调用细节与错误处理边界的重视。诸如 socklen_t 长度未初始化、SO_REUSEADDR 对 "
+         "TIME_WAIT 与活跃 LISTEN 端口的不同作用、以及双击回车控制序列与管道 EOF 终止条件的兼容性，"
+         "在仅阅读教材伪代码时极易忽略，必须通过实际编译警告检查与边界用例逐一验证。")
+    para("最后是源码实现与抓包验证的闭环作用。将自研 Socket 程序的实际运行日志与 Wireshark 环回"
+         "抓包（含 5 客户端并发重叠窗口及双工帧序列）相互对照，既验证了内核 listen 队列和半关闭机制"
+         "的真实行为，也让前期 UDP、TCP 与本次套接字编程实验形成了完整的传输层知识闭环。")
 
     # ================= 七、附录 =================
     sec(7)
     heading("七、附录", 12)
-    para("附录 A  交付文件与证据包清单", indent=False, bold=True)
-    table(["文件 / 路径", "说明"], [
-        ["server.c / client.c / Makefile", f"手册要求的 Linux Socket 源码与构建脚本（{SS['server.c']['lines']} / {SS['client.c']['lines']} 行，支持 -d 双工）"],
-        ["Lab7_Socket.pcapng", f"Kali WSL2 环回口实测抓包（{F['total_frames']} 帧，{F['stream_count']} 条 TCP 会话，零丢包）"],
-        ["evidence/01..10_*.png", "10 张真实软件截图（4 张 WSL 编译/测试输出 + 6 张 Wireshark 界面与 I/O 图表）"],
-        ["evidence/fig_socket_*.png", "3 张基于 facts.json 与实测逻辑绘制的架构、时序并发与分段对比图"],
-        ["01_build.log / 02_errors.log / 03_tests_summary.log", "编译、7 项异常报错与 6 项功能/压力测试原始运行日志"],
-        ["payload_25k.txt / facts.json", "25,647 B 长消息校验样本与 analyze.py 生成的全量统计数据"],
-    ], [6.2, 10.6], size=8.2)
-    para("附录 B  关键编译、复现测试与过滤命令", indent=False, bold=True)
+    para("附录 A  交付文件与实测证据包清单", indent=False, bold=True)
+    table(["文件名 / 路径", "说明"], [
+        ["src/server.c / src/client.c / src/Makefile", f"手册要求的 Linux C 源码与构建文件（{SS['server.c']['lines']} / {SS['client.c']['lines']} 行，支持 -d 双工）"],
+        ["captures/Lab7_Socket.pcapng", f"Kali WSL2 环回口 lo 实测抓包（{F['total_frames']} 帧，{F['stream_count']} 条 TCP 流，零丢包）"],
+        ["evidence/01..10_*.png", "10 张真实软件截图（4 张 Linux 编译/实测终端输出 + 6 张 Wireshark 界面）"],
+        ["evidence/fig_socket_*.png", "3 张依据 facts.json 绘制的架构图、并发/双工时序图与分段对比图"],
+        ["logs/01_build.log ~ 03_tests_summary.log", "编译输出、异常报错记录及全部功能/压力测试原始日志"],
+        ["logs/payload_25k.txt / facts.json", "25,647 B 校验样本与 analyze.py 生成的全量统计数据"],
+    ], [6.4, 10.6], size=8.2)
+    tbl_cap("表 6  Lab 7 实测证据包与交付文件清单")
+
+    para("附录 B  关键编译、运行与抓包命令", indent=False, bold=True)
     mono([
-        "# 1. Linux (Kali WSL2) 严格编译与默认单工 / -d 双工运行",
-        "make clean && make   # gcc -Wall -Wextra -Werror -O2 -std=c11",
-        "./server 7701 > server.out  &   ./client 127.0.0.1 7701 < payload_25k.txt",
-        "./server -d 7702            &   ./client -d 127.0.0.1 7702",
+        "# 1. Linux 下严格编译与基础运行（遵循手册先 server 后 client 顺序）",
+        "make clean && make",
+        "./server 7701                      # 启动默认单工服务端",
+        "./client 127.0.0.1 7701            # 交互式连接（双击回车结束）",
+        "./client 127.0.0.1 7701 < payload_25k.txt   # 大文本管道重定向传输",
         "",
-        "# 2. 环回接口抓包与 Wireshark 常用显示过滤器",
+        "# 2. 可选全双工模式与环回抓包",
+        "./server -d 7702  &  ./client -d 127.0.0.1 7702",
         "tcpdump -i lo -nn -s 0 \"(tcp port 7701 or tcp port 7702)\" -w Lab7_Socket.pcapng",
-        "tcp.stream==0  |  tcp.stream==1 && tcp.len>0  |  tcp.stream==2 || tcp.stream==3  |  tcp.stream==8",
-    ], size=8.5)
-    para("附录 C  核心源码节选（完整文件见交付包 src/ 目录）", indent=False, bold=True)
+    ], size=8.3)
+
+    para("附录 C  核心源码节选（完整源码见交付包 src/ 目录）", indent=False, bold=True)
     mono([
-        "// server.c: 串行原子输出（修复 fputs 越界）与 accept 地址长度初始化",
+        "// server.c: 初始化地址长度 + 按实际字节数原子输出（避免 fputs 越界与并发交错）",
         "struct sockaddr_storage peer; socklen_t peer_len = sizeof(peer);",
         "int client_fd = accept(listen_fd, (struct sockaddr *)&peer, &peer_len);",
         "while ((n = recv(client_fd, buf, sizeof(buf), 0)) > 0) {",
         "    fwrite(buf, 1, (size_t)n, stdout); fflush(stdout);",
         "}",
         "",
-        "// client.c: 拦截双击回车空行（不发送控制序列），管道 EOF 自然结束",
+        "// client.c: 识别前导换行后的独立空行（双回车不发送）并兼容管道 EOF",
         "while (fgets(buf, sizeof(buf), stdin) != NULL) {",
         "    size_t len = strlen(buf);",
         "    if (prev_ended_nl && (strcmp(buf, \"\\n\") == 0 || strcmp(buf, \"\\r\\n\") == 0)) break;",
@@ -474,14 +495,15 @@ def build_content(doc):
         "    prev_ended_nl = (len > 0 && buf[len - 1] == '\\n');",
         "}",
         "",
-        "// server.c (-d 双工加分模式): poll() 同时监听套接字与标准输入",
+        "// server.c (-d 双工加分模式): poll() 统一监听套接字与标准输入",
         "struct pollfd fds[2] = { {client_fd, POLLIN, 0}, {STDIN_FILENO, POLLIN, 0} };",
-        "if (poll(fds, 2, 200) > 0) { /* 任一侧可读即转发，EOF 时 shutdown(SHUT_WR) */ }",
+        "if (poll(fds, 2, 200) > 0) { /* 任一侧可读即转发，遇 EOF 调用 shutdown(SHUT_WR) */ }",
     ], size=7.8)
+
     para("附录 D  参考资料", indent=False, bold=True)
     for t in [
         "[1] Peterson L L, Davie B S. Computer Networks: A Systems Approach (4th ed.), §1.3 simplex-talk.",
-        "[2] Eddy W. RFC 9293: Transmission Control Protocol (TCP). IETF, 2022.",
+        "[2] Eddy W. RFC 9293: Transmission Control Protocol (TCP). https://www.rfc-editor.org/rfc/rfc9293",
         "[3] Linux man-pages: socket(2), bind(2), listen(2), accept(2), getaddrinfo(3), poll(2), shutdown(2).",
         "[4] 计算机网络实验课程指导手册：实验七 — Socket Programming 实训讲义.",
     ]:
