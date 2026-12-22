@@ -80,7 +80,7 @@ for i, el in enumerate(kids):
             nxt_txt = Paragraph(kids[i + 1], d).text.strip() if i + 1 < len(kids) and kids[i + 1].tag == qn("w:p") else ""
             if not nxt_txt.startswith("图 "):
                 print(f"  !! Image at body[{i}] not followed by caption: {nxt_txt[:40]}")
-        if txt_p.startswith("图 "):
+        if txt_p.startswith("图 ") and "  " in txt_p[:8]:
             cap_paras.append(txt_p[:24])
 print(f"  tables={len(d.tables)} empty_shells={bad_tbl} images={len(img_paras)} captions={len(cap_paras)} paired={len(img_paras)==len(cap_paras)}")
 

@@ -344,8 +344,8 @@ def build_content(doc):
     figure("06_ws_stream0_handshake.png", "图 6  筛选 tcp.stream==0：环回 MSS=65495、RTT=0.191 ms 及帧 5 [FIN, PSH, ACK]", 15.6)
     figure("07_ws_stream1_25k.png", "图 7  筛选 tcp.stream==1 && tcp.len>0：25,647 B 长文本 39 个上行数据段与第 12 帧载荷", 15.6)
     figure("08_ws_concurrent_overlap.png", "图 8  筛选 tcp.stream==2 || tcp.stream==3：第 109–110 帧证实两客户端并发建连重叠", 15.6)
-    figure("09_ws_duplex_stream8.png", "图 9  筛选 tcp.stream==8：-d 双工模式双向交替发送（72 B <-> 72 B）与第 293 帧载荷", 15.6)
-    figure("10_ws_io_graph.png", "图 10  Wireshark I/O 图表：0–4 s 包率分布与零 TCP 错误统计", 14.6)
+    figure("09_ws_duplex_stream8.png", "图 9  筛选 tcp.stream==8：-d 双工模式双向交替发送（72 B <-> 72 B）与第 293 帧载荷", 14.0)
+    figure("10_ws_io_graph.png", "图 10  Wireshark I/O 图表：0–4 s 包率分布与零 TCP 错误统计", 13.4)
 
     # ================= 五、必做题目与解答 =================
     sec(5)
@@ -379,7 +379,7 @@ def build_content(doc):
          "空行的管道文件在读至 EOF 时自动完整发完。启用 -d 双工模式后，双端均以 poll() 统一托管标准输入"
          "与网络描述符，在客户端触发双回车或 EOF 时调用 shutdown(sock, SHUT_WR) 发送半关闭 FIN，待服务端"
          "回送剩余回复并关闭连接后优雅退出，避免强行 close() 造成尾部回复丢失。")
-    figure("fig_socket_architecture.png", "图 11  TCP Socket 系统调用流程、-d 全双工 poll() 架构与经典示例修复要点（非软件截图）", 15.0)
+    figure("fig_socket_architecture.png", "图 11  TCP Socket 系统调用流程、-d 全双工 poll() 架构与经典示例修复要点（非软件截图）", 12.8)
 
     heading("5.2  核心要求二：多客户端并发验证与全双工会话时序分析", 11.5)
     para("要求原文摘要：Test your code with long text messages (at least 20 KB) using pipes, and with "
@@ -407,7 +407,7 @@ def build_content(doc):
          "从而在保证高并发接纳能力的同时实现了零交错的串行输出。右图还原了 Stream 8 双向交互全过程："
          f"客户端先后发送帧 293（{T5F[3]['tcp_len']} B）与帧 297（{T5F[7]['tcp_len']} B），服务端交替回送"
          f"帧 295（{T5F[5]['tcp_len']} B）与帧 299（{T5F[9]['tcp_len']} B），最后由帧 301–303 完成标准三报文挥手。")
-    figure("fig_socket_streams_timeline.png", "图 12  5 客户端并发重叠时间轴（左）与 -d 双工双向帧时序图（右，依据 facts.json 绘制，非软件截图）", 15.0)
+    figure("fig_socket_streams_timeline.png", "图 12  5 客户端并发重叠时间轴（左）与 -d 双工双向帧时序图（右，依据 facts.json 绘制，非软件截图）", 13.0)
 
     heading("5.3  拓展分析：环回长文本分段合并与公网 TCP（Lab 6）对比", 11.5)
     para("图 13 左栏统计了 25,647 B 长文本会话（Stream 1）中 39 个上行数据段的载荷分布与累计字节曲线。"
@@ -421,7 +421,7 @@ def build_content(doc):
          f"重复 ACK；而在本机环回路径下，握手 RTT 仅 {T3['hs_rtt_ms']} ms（相差约四个数量级），25 KB 传输"
          f"耗时仅 {T3['duration_ms']} ms，且全程重传、乱序与零窗口均为 {EVS['retransmissions']}。两种极端"
          "链路条件下的共同点在于，TCP 均通过序号递增与可靠确认保证了应用层字节流的完全一致。")
-    figure("fig_socket_25k_segments.png", "图 13  25,647 B 长文本 39 段载荷分布及 Lab 7 环回与 Lab 6 公网指标对比（非软件截图）", 15.0)
+    figure("fig_socket_25k_segments.png", "图 13  25,647 B 长文本 39 段载荷分布及 Lab 7 环回与 Lab 6 公网指标对比（非软件截图）", 14.4)
 
     # ================= 六、实验结果总结 =================
     sec(6)
@@ -454,7 +454,7 @@ def build_content(doc):
     # ================= 七、附录 =================
     sec(7)
     heading("七、附录", 12)
-    para("附录 A  交付文件与实测证据包清单", indent=False, bold=True)
+    para("附录 A  交付文件与实测证据包清单", indent=False, bold=True, keep_next=True)
     table(["文件名 / 路径", "说明"], [
         ["src/server.c / src/client.c / src/Makefile", f"手册要求的 Linux C 源码与构建文件（{SS['server.c']['lines']} / {SS['client.c']['lines']} 行，支持 -d 双工）"],
         ["captures/Lab7_Socket.pcapng", f"Kali WSL2 环回口 lo 实测抓包（{F['total_frames']} 帧，{F['stream_count']} 条 TCP 流，零丢包）"],
