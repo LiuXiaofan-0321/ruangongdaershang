@@ -1,0 +1,22 @@
+=== TEST 1: INVALID ARGUMENTS & BIND CONFLICT ===
+$ ./server
+usage: ./server [-d] <port>
+[exit=1]
+$ ./server abc
+server: invalid port 'abc' (expected integer 1-65535)
+[exit=1]
+$ ./server 99999
+server: invalid port '99999' (expected integer 1-65535)
+[exit=1]
+$ ./client 127.0.0.1
+usage: ./client [-d] <host> <port>
+[exit=1]
+$ ./client 127.0.0.1 0
+client: invalid port '0' (expected integer 1-65535)
+[exit=1]
+$ ./client nonexistent.invalid 7701
+client: resolve 'nonexistent.invalid:7701' failed: Name or service not known
+[exit=1]
+$ ./server 7701   (while PID 528 already holds port 7701)
+server: bind failed on port 7701: Address already in use
+[exit=1]

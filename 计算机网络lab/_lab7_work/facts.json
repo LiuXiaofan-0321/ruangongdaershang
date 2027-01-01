@@ -1,0 +1,1440 @@
+{
+  "capture": "Lab7_Socket.pcapng",
+  "capture_bytes": 58402,
+  "total_frames": 303,
+  "duration_s": 4.034,
+  "stream_count": 9,
+  "streams": [
+    {
+      "stream": 0,
+      "label": "Test 2: Short + Enter×2",
+      "cli_port": 58900,
+      "srv_port": 7701,
+      "frame_start": 1,
+      "frame_end": 8,
+      "frame_count": 8,
+      "t_start_s": 0.0,
+      "t_end_s": 0.000943,
+      "duration_ms": 0.943,
+      "hs_rtt_ms": 0.191,
+      "c2s_bytes": 43,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 2,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 24,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 1,
+      "label": "Test 3: 25 KB Pipe",
+      "cli_port": 58916,
+      "srv_port": 7701,
+      "frame_start": 9,
+      "frame_end": 90,
+      "frame_count": 82,
+      "t_start_s": 0.490822,
+      "t_end_s": 0.492496,
+      "duration_ms": 1.674,
+      "hs_rtt_ms": 0.031,
+      "c2s_bytes": 25647,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 39,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 8715,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 2,
+      "label": "Test 4: Client #1",
+      "cli_port": 58928,
+      "srv_port": 7701,
+      "frame_start": 91,
+      "frame_end": 168,
+      "frame_count": 41,
+      "t_start_s": 1.145391,
+      "t_end_s": 1.147038,
+      "duration_ms": 1.647,
+      "hs_rtt_ms": 0.021,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 18,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 313,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 3,
+      "label": "Test 4: Client #2",
+      "cli_port": 58930,
+      "srv_port": 7701,
+      "frame_start": 109,
+      "frame_end": 171,
+      "frame_count": 40,
+      "t_start_s": 1.146316,
+      "t_end_s": 1.147164,
+      "duration_ms": 0.848,
+      "hs_rtt_ms": 0.018,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 18,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 313,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 4,
+      "label": "Test 4: Client #3",
+      "cli_port": 58940,
+      "srv_port": 7701,
+      "frame_start": 172,
+      "frame_end": 205,
+      "frame_count": 34,
+      "t_start_s": 1.147799,
+      "t_end_s": 1.148692,
+      "duration_ms": 0.893,
+      "hs_rtt_ms": 0.019,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 14,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 657,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 5,
+      "label": "Test 4: Client #4",
+      "cli_port": 58946,
+      "srv_port": 7701,
+      "frame_start": 206,
+      "frame_end": 241,
+      "frame_count": 36,
+      "t_start_s": 1.148775,
+      "t_end_s": 1.149591,
+      "duration_ms": 0.816,
+      "hs_rtt_ms": 0.014,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 15,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 532,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 6,
+      "label": "Test 4: Client #5",
+      "cli_port": 58952,
+      "srv_port": 7701,
+      "frame_start": 242,
+      "frame_end": 281,
+      "frame_count": 40,
+      "t_start_s": 1.150082,
+      "t_end_s": 1.151011,
+      "duration_ms": 0.929,
+      "hs_rtt_ms": 0.014,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 18,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 313,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 7,
+      "label": "Test 6: localhost",
+      "cli_port": 58956,
+      "srv_port": 7701,
+      "frame_start": 282,
+      "frame_end": 289,
+      "frame_count": 8,
+      "t_start_s": 1.796456,
+      "t_end_s": 1.796704,
+      "duration_ms": 0.248,
+      "hs_rtt_ms": 0.027,
+      "c2s_bytes": 34,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 1,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 34,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 8,
+      "label": "Test 5: Duplex (-d)",
+      "cli_port": 38550,
+      "srv_port": 7702,
+      "frame_start": 290,
+      "frame_end": 303,
+      "frame_count": 14,
+      "t_start_s": 2.617169,
+      "t_end_s": 4.033804,
+      "duration_ms": 1416.635,
+      "hs_rtt_ms": 0.019,
+      "c2s_bytes": 72,
+      "s2c_bytes": 72,
+      "c2s_data_frames": 2,
+      "s2c_data_frames": 2,
+      "max_tcp_len": 39,
+      "mss_vals": [
+        65495
+      ]
+    }
+  ],
+  "t2_stream": {
+    "stream": 0,
+    "label": "Test 2: Short + Enter×2",
+    "cli_port": 58900,
+    "srv_port": 7701,
+    "frame_start": 1,
+    "frame_end": 8,
+    "frame_count": 8,
+    "t_start_s": 0.0,
+    "t_end_s": 0.000943,
+    "duration_ms": 0.943,
+    "hs_rtt_ms": 0.191,
+    "c2s_bytes": 43,
+    "s2c_bytes": 0,
+    "c2s_data_frames": 2,
+    "s2c_data_frames": 0,
+    "max_tcp_len": 24,
+    "mss_vals": [
+      65495
+    ]
+  },
+  "t2_frames": [
+    {
+      "frame": 1,
+      "t_ms": 0.0,
+      "dir": "c2s",
+      "seq": 0,
+      "ack": 0,
+      "tcp_len": 0,
+      "frame_len": 74,
+      "flags": "··········S·"
+    },
+    {
+      "frame": 2,
+      "t_ms": 0.191,
+      "dir": "s2c",
+      "seq": 0,
+      "ack": 1,
+      "tcp_len": 0,
+      "frame_len": 74,
+      "flags": "·······A··S·"
+    },
+    {
+      "frame": 3,
+      "t_ms": 0.377,
+      "dir": "c2s",
+      "seq": 1,
+      "ack": 1,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 4,
+      "t_ms": 0.662,
+      "dir": "c2s",
+      "seq": 1,
+      "ack": 1,
+      "tcp_len": 24,
+      "frame_len": 90,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 5,
+      "t_ms": 0.687,
+      "dir": "c2s",
+      "seq": 25,
+      "ack": 1,
+      "tcp_len": 19,
+      "frame_len": 85,
+      "flags": "·······AP··F"
+    },
+    {
+      "frame": 6,
+      "t_ms": 0.734,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 25,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 7,
+      "t_ms": 0.909,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 45,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A···F"
+    },
+    {
+      "frame": 8,
+      "t_ms": 0.943,
+      "dir": "c2s",
+      "seq": 45,
+      "ack": 2,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    }
+  ],
+  "t3_stream": {
+    "stream": 1,
+    "label": "Test 3: 25 KB Pipe",
+    "cli_port": 58916,
+    "srv_port": 7701,
+    "frame_start": 9,
+    "frame_end": 90,
+    "frame_count": 82,
+    "t_start_s": 0.490822,
+    "t_end_s": 0.492496,
+    "duration_ms": 1.674,
+    "hs_rtt_ms": 0.031,
+    "c2s_bytes": 25647,
+    "s2c_bytes": 0,
+    "c2s_data_frames": 39,
+    "s2c_data_frames": 0,
+    "max_tcp_len": 8715,
+    "mss_vals": [
+      65495
+    ]
+  },
+  "t3_frames": [
+    {
+      "frame": 9,
+      "t_ms": 0.0,
+      "dir": "c2s",
+      "seq": 0,
+      "ack": 0,
+      "tcp_len": 0,
+      "frame_len": 74,
+      "flags": "··········S·"
+    },
+    {
+      "frame": 10,
+      "t_ms": 0.031,
+      "dir": "s2c",
+      "seq": 0,
+      "ack": 1,
+      "tcp_len": 0,
+      "frame_len": 74,
+      "flags": "·······A··S·"
+    },
+    {
+      "frame": 11,
+      "t_ms": 0.051,
+      "dir": "c2s",
+      "seq": 1,
+      "ack": 1,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 12,
+      "t_ms": 0.192,
+      "dir": "c2s",
+      "seq": 1,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 13,
+      "t_ms": 0.232,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 84,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 14,
+      "t_ms": 0.276,
+      "dir": "c2s",
+      "seq": 84,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 15,
+      "t_ms": 0.284,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 167,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 16,
+      "t_ms": 0.3,
+      "dir": "c2s",
+      "seq": 167,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 17,
+      "t_ms": 0.337,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 250,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 18,
+      "t_ms": 0.355,
+      "dir": "c2s",
+      "seq": 250,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 19,
+      "t_ms": 0.361,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 333,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 20,
+      "t_ms": 0.374,
+      "dir": "c2s",
+      "seq": 333,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 21,
+      "t_ms": 0.408,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 416,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 22,
+      "t_ms": 0.426,
+      "dir": "c2s",
+      "seq": 416,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 23,
+      "t_ms": 0.433,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 499,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 24,
+      "t_ms": 0.445,
+      "dir": "c2s",
+      "seq": 499,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 25,
+      "t_ms": 0.479,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 582,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 26,
+      "t_ms": 0.497,
+      "dir": "c2s",
+      "seq": 582,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 27,
+      "t_ms": 0.503,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 665,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 28,
+      "t_ms": 0.515,
+      "dir": "c2s",
+      "seq": 665,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 29,
+      "t_ms": 0.522,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 748,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 30,
+      "t_ms": 0.533,
+      "dir": "c2s",
+      "seq": 748,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 31,
+      "t_ms": 0.538,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 831,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 32,
+      "t_ms": 0.549,
+      "dir": "c2s",
+      "seq": 831,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 33,
+      "t_ms": 0.583,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 914,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 34,
+      "t_ms": 0.601,
+      "dir": "c2s",
+      "seq": 914,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 35,
+      "t_ms": 0.608,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 997,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 36,
+      "t_ms": 0.619,
+      "dir": "c2s",
+      "seq": 997,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 37,
+      "t_ms": 0.654,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 1080,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 38,
+      "t_ms": 0.671,
+      "dir": "c2s",
+      "seq": 1080,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 39,
+      "t_ms": 0.678,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 1163,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 40,
+      "t_ms": 0.69,
+      "dir": "c2s",
+      "seq": 1163,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 41,
+      "t_ms": 0.724,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 1246,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 42,
+      "t_ms": 0.742,
+      "dir": "c2s",
+      "seq": 1246,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 43,
+      "t_ms": 0.748,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 1329,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 44,
+      "t_ms": 0.76,
+      "dir": "c2s",
+      "seq": 1329,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 45,
+      "t_ms": 0.825,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 1412,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 46,
+      "t_ms": 0.841,
+      "dir": "c2s",
+      "seq": 1412,
+      "ack": 1,
+      "tcp_len": 1909,
+      "frame_len": 1975,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 47,
+      "t_ms": 0.903,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 3321,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 48,
+      "t_ms": 0.919,
+      "dir": "c2s",
+      "seq": 3321,
+      "ack": 1,
+      "tcp_len": 3569,
+      "frame_len": 3635,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 49,
+      "t_ms": 0.927,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 6890,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 50,
+      "t_ms": 0.94,
+      "dir": "c2s",
+      "seq": 6890,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 51,
+      "t_ms": 0.964,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 6973,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 52,
+      "t_ms": 0.978,
+      "dir": "c2s",
+      "seq": 6973,
+      "ack": 1,
+      "tcp_len": 1162,
+      "frame_len": 1228,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 53,
+      "t_ms": 0.986,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 8135,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 54,
+      "t_ms": 0.995,
+      "dir": "c2s",
+      "seq": 8135,
+      "ack": 1,
+      "tcp_len": 747,
+      "frame_len": 813,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 55,
+      "t_ms": 1.004,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 8882,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 56,
+      "t_ms": 1.012,
+      "dir": "c2s",
+      "seq": 8882,
+      "ack": 1,
+      "tcp_len": 332,
+      "frame_len": 398,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 57,
+      "t_ms": 1.022,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 9214,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 58,
+      "t_ms": 1.029,
+      "dir": "c2s",
+      "seq": 9214,
+      "ack": 1,
+      "tcp_len": 664,
+      "frame_len": 730,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 59,
+      "t_ms": 1.036,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 9878,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 60,
+      "t_ms": 1.044,
+      "dir": "c2s",
+      "seq": 9878,
+      "ack": 1,
+      "tcp_len": 498,
+      "frame_len": 564,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 61,
+      "t_ms": 1.05,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 10376,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 62,
+      "t_ms": 1.061,
+      "dir": "c2s",
+      "seq": 10376,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 63,
+      "t_ms": 1.082,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 10459,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 64,
+      "t_ms": 1.09,
+      "dir": "c2s",
+      "seq": 10459,
+      "ack": 1,
+      "tcp_len": 913,
+      "frame_len": 979,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 65,
+      "t_ms": 1.097,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 11372,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 66,
+      "t_ms": 1.108,
+      "dir": "c2s",
+      "seq": 11372,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 67,
+      "t_ms": 1.124,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 11455,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 68,
+      "t_ms": 1.131,
+      "dir": "c2s",
+      "seq": 11455,
+      "ack": 1,
+      "tcp_len": 664,
+      "frame_len": 730,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 69,
+      "t_ms": 1.143,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 12119,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 70,
+      "t_ms": 1.152,
+      "dir": "c2s",
+      "seq": 12119,
+      "ack": 1,
+      "tcp_len": 747,
+      "frame_len": 813,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 71,
+      "t_ms": 1.158,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 12866,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 72,
+      "t_ms": 1.169,
+      "dir": "c2s",
+      "seq": 12866,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 73,
+      "t_ms": 1.179,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 12949,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 74,
+      "t_ms": 1.186,
+      "dir": "c2s",
+      "seq": 12949,
+      "ack": 1,
+      "tcp_len": 415,
+      "frame_len": 481,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 75,
+      "t_ms": 1.197,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 13364,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 76,
+      "t_ms": 1.206,
+      "dir": "c2s",
+      "seq": 13364,
+      "ack": 1,
+      "tcp_len": 830,
+      "frame_len": 896,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 77,
+      "t_ms": 1.223,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 14194,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 78,
+      "t_ms": 1.231,
+      "dir": "c2s",
+      "seq": 14194,
+      "ack": 1,
+      "tcp_len": 747,
+      "frame_len": 813,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 79,
+      "t_ms": 1.245,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 14941,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 80,
+      "t_ms": 1.254,
+      "dir": "c2s",
+      "seq": 14941,
+      "ack": 1,
+      "tcp_len": 581,
+      "frame_len": 647,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 81,
+      "t_ms": 1.26,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 15522,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 82,
+      "t_ms": 1.271,
+      "dir": "c2s",
+      "seq": 15522,
+      "ack": 1,
+      "tcp_len": 83,
+      "frame_len": 149,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 83,
+      "t_ms": 1.287,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 15605,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 84,
+      "t_ms": 1.293,
+      "dir": "c2s",
+      "seq": 15605,
+      "ack": 1,
+      "tcp_len": 664,
+      "frame_len": 730,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 85,
+      "t_ms": 1.305,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 16269,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 86,
+      "t_ms": 1.312,
+      "dir": "c2s",
+      "seq": 16269,
+      "ack": 1,
+      "tcp_len": 664,
+      "frame_len": 730,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 87,
+      "t_ms": 1.48,
+      "dir": "c2s",
+      "seq": 16933,
+      "ack": 1,
+      "tcp_len": 8715,
+      "frame_len": 8781,
+      "flags": "·······AP··F"
+    },
+    {
+      "frame": 88,
+      "t_ms": 1.517,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 25649,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 89,
+      "t_ms": 1.58,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 25649,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A···F"
+    },
+    {
+      "frame": 90,
+      "t_ms": 1.674,
+      "dir": "c2s",
+      "seq": 25649,
+      "ack": 2,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    }
+  ],
+  "t4_streams": [
+    {
+      "stream": 2,
+      "label": "Test 4: Client #1",
+      "cli_port": 58928,
+      "srv_port": 7701,
+      "frame_start": 91,
+      "frame_end": 168,
+      "frame_count": 41,
+      "t_start_s": 1.145391,
+      "t_end_s": 1.147038,
+      "duration_ms": 1.647,
+      "hs_rtt_ms": 0.021,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 18,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 313,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 3,
+      "label": "Test 4: Client #2",
+      "cli_port": 58930,
+      "srv_port": 7701,
+      "frame_start": 109,
+      "frame_end": 171,
+      "frame_count": 40,
+      "t_start_s": 1.146316,
+      "t_end_s": 1.147164,
+      "duration_ms": 0.848,
+      "hs_rtt_ms": 0.018,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 18,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 313,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 4,
+      "label": "Test 4: Client #3",
+      "cli_port": 58940,
+      "srv_port": 7701,
+      "frame_start": 172,
+      "frame_end": 205,
+      "frame_count": 34,
+      "t_start_s": 1.147799,
+      "t_end_s": 1.148692,
+      "duration_ms": 0.893,
+      "hs_rtt_ms": 0.019,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 14,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 657,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 5,
+      "label": "Test 4: Client #4",
+      "cli_port": 58946,
+      "srv_port": 7701,
+      "frame_start": 206,
+      "frame_end": 241,
+      "frame_count": 36,
+      "t_start_s": 1.148775,
+      "t_end_s": 1.149591,
+      "duration_ms": 0.816,
+      "hs_rtt_ms": 0.014,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 15,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 532,
+      "mss_vals": [
+        65495
+      ]
+    },
+    {
+      "stream": 6,
+      "label": "Test 4: Client #5",
+      "cli_port": 58952,
+      "srv_port": 7701,
+      "frame_start": 242,
+      "frame_end": 281,
+      "frame_count": 40,
+      "t_start_s": 1.150082,
+      "t_end_s": 1.151011,
+      "duration_ms": 0.929,
+      "hs_rtt_ms": 0.014,
+      "c2s_bytes": 1504,
+      "s2c_bytes": 0,
+      "c2s_data_frames": 18,
+      "s2c_data_frames": 0,
+      "max_tcp_len": 313,
+      "mss_vals": [
+        65495
+      ]
+    }
+  ],
+  "t5_stream": {
+    "stream": 8,
+    "label": "Test 5: Duplex (-d)",
+    "cli_port": 38550,
+    "srv_port": 7702,
+    "frame_start": 290,
+    "frame_end": 303,
+    "frame_count": 14,
+    "t_start_s": 2.617169,
+    "t_end_s": 4.033804,
+    "duration_ms": 1416.635,
+    "hs_rtt_ms": 0.019,
+    "c2s_bytes": 72,
+    "s2c_bytes": 72,
+    "c2s_data_frames": 2,
+    "s2c_data_frames": 2,
+    "max_tcp_len": 39,
+    "mss_vals": [
+      65495
+    ]
+  },
+  "t5_frames": [
+    {
+      "frame": 290,
+      "t_ms": 0.0,
+      "dir": "c2s",
+      "seq": 0,
+      "ack": 0,
+      "tcp_len": 0,
+      "frame_len": 74,
+      "flags": "··········S·"
+    },
+    {
+      "frame": 291,
+      "t_ms": 0.019,
+      "dir": "s2c",
+      "seq": 0,
+      "ack": 1,
+      "tcp_len": 0,
+      "frame_len": 74,
+      "flags": "·······A··S·"
+    },
+    {
+      "frame": 292,
+      "t_ms": 0.035,
+      "dir": "c2s",
+      "seq": 1,
+      "ack": 1,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 293,
+      "t_ms": 201.723,
+      "dir": "c2s",
+      "seq": 1,
+      "ack": 1,
+      "tcp_len": 36,
+      "frame_len": 102,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 294,
+      "t_ms": 201.77,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 37,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 295,
+      "t_ms": 505.242,
+      "dir": "s2c",
+      "seq": 1,
+      "ack": 37,
+      "tcp_len": 33,
+      "frame_len": 99,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 296,
+      "t_ms": 505.291,
+      "dir": "c2s",
+      "seq": 37,
+      "ack": 34,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 297,
+      "t_ms": 808.296,
+      "dir": "c2s",
+      "seq": 37,
+      "ack": 34,
+      "tcp_len": 36,
+      "frame_len": 102,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 298,
+      "t_ms": 808.356,
+      "dir": "s2c",
+      "seq": 34,
+      "ack": 73,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 299,
+      "t_ms": 1112.602,
+      "dir": "s2c",
+      "seq": 34,
+      "ack": 73,
+      "tcp_len": 39,
+      "frame_len": 105,
+      "flags": "·······AP···"
+    },
+    {
+      "frame": 300,
+      "t_ms": 1112.664,
+      "dir": "c2s",
+      "seq": 73,
+      "ack": 73,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    },
+    {
+      "frame": 301,
+      "t_ms": 1416.413,
+      "dir": "c2s",
+      "seq": 73,
+      "ack": 73,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A···F"
+    },
+    {
+      "frame": 302,
+      "t_ms": 1416.555,
+      "dir": "s2c",
+      "seq": 73,
+      "ack": 74,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A···F"
+    },
+    {
+      "frame": 303,
+      "t_ms": 1416.635,
+      "dir": "c2s",
+      "seq": 74,
+      "ack": 74,
+      "tcp_len": 0,
+      "frame_len": 66,
+      "flags": "·······A····"
+    }
+  ],
+  "payload_25k": {
+    "bytes": 25647,
+    "lines": 309,
+    "sha256": "b8896760fb95c5a4bd1e39a92541adf7694a48daf73ae82cc75b827a2144cf98"
+  },
+  "events": {
+    "retransmissions": 0,
+    "dup_acks": 0,
+    "out_of_order": 0,
+    "zero_window": 0,
+    "resets": 0
+  },
+  "src_stats": {
+    "server.c": {
+      "lines": 223,
+      "bytes": 5996
+    },
+    "client.c": {
+      "lines": 245,
+      "bytes": 7415
+    },
+    "Makefile": {
+      "lines": 15,
+      "bytes": 231
+    }
+  }
+}
